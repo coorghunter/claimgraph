@@ -1,0 +1,879 @@
+{
+  "catalog_title": "ClaimGraph source-grounded policy clause inventory",
+  "catalog_version": 1,
+  "extraction_method": "Embedded PDF text extracted with pdftotext -layout; PDF page numbers refer to the supplied one-page files.",
+  "policies": [
+    {
+      "product_name": "Starr Senior Care",
+      "source_document": "senior_policy_wording.pdf",
+      "insurer": "Starr Health Insurance Ltd.",
+      "irdai_registration_number_as_printed": "1XX",
+      "uin_as_printed": "STHHLIP26001V06",
+      "pdf_page_count": 1,
+      "rules": [
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "1.1",
+          "section_heading": "Definitions",
+          "clause_heading": "Hospitalisation",
+          "pdf_page": 1,
+          "source_wording": "Hospitalisation means admission for at least 24 consecutive hours, except day care procedures listed in Annexure II.",
+          "interpretation": {
+            "rule_type": "hospitalisation_definition",
+            "minimum_admission_duration": {"value": 24, "unit": "consecutive_hours"},
+            "exception": {"type": "day_care", "condition": "procedure is listed in Annexure II"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "Annexure II is not included in this supplied one-page PDF, so the eligible day-care procedure list cannot be verified."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "1.2",
+          "section_heading": "Definitions",
+          "clause_heading": "Network hospital",
+          "pdf_page": 1,
+          "source_wording": "Network hospital means a hospital empanelled with Starr Health.",
+          "interpretation": {
+            "rule_type": "definition",
+            "term": "network_hospital",
+            "meaning": "hospital empanelled with Starr Health"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "This clause defines the term only; it does not state that treatment must occur at a network hospital."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "1.3",
+          "section_heading": "Definitions",
+          "clause_heading": "Sum insured",
+          "pdf_page": 1,
+          "source_wording": "Sum insured is the maximum amount payable in a policy year.",
+          "interpretation": {
+            "rule_type": "annual_aggregate_ceiling",
+            "ceiling": "sum insured",
+            "period": "policy year",
+            "numeric_sum_insured_specified": false
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No numeric sum insured, family-level sharing terms, restoration benefit, or other aggregate limit is stated in this PDF."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "2.1",
+          "section_heading": "Coverage",
+          "clause_heading": "In-patient treatment",
+          "pdf_page": 1,
+          "source_wording": "In-patient treatment: room rent, nursing, doctor and surgeon fees, OT charges, medicines, implants, consumables and diagnostics incurred during hospitalisation, subject to the limits in Section 4.",
+          "interpretation": {
+            "rule_type": "in_patient_expense_scope",
+            "expense_categories": ["room rent", "nursing", "doctor fees", "surgeon fees", "OT charges", "medicines", "implants", "consumables", "diagnostics"],
+            "condition": "incurred during hospitalisation",
+            "subject_to": "limits in Section 4"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No pre-hospitalization or post-hospitalization expense rule appears in the supplied wording; this clause does not establish whether those expenses are covered or excluded."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "3.1",
+          "section_heading": "Waiting periods",
+          "clause_heading": "Initial waiting period",
+          "pdf_page": 1,
+          "source_wording": "Expenses for any illness contracted within 30 days of the first policy start date are not payable. This does not apply to accidents.",
+          "interpretation": {
+            "rule_type": "initial_waiting_period",
+            "duration": {"value": 30, "unit": "days"},
+            "starts_from": "first policy start date",
+            "applies_to": "illness contracted within the period",
+            "accident_exception": true
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "3.2",
+          "section_heading": "Waiting periods",
+          "clause_heading": "Specific waiting period",
+          "pdf_page": 1,
+          "source_wording": "Treatment of cataract, inguinal hernia, knee replacement, hysterectomy and kidney stones is payable only after 24 months of continuous coverage from the first policy start date.",
+          "interpretation": {
+            "rule_type": "condition_specific_waiting_period",
+            "conditions": ["cataract", "inguinal hernia", "knee replacement", "hysterectomy", "kidney stones"],
+            "duration": {"value": 24, "unit": "months"},
+            "continuity_required": true,
+            "starts_from": "first policy start date"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "4.1",
+          "section_heading": "Limits",
+          "clause_heading": "Room rent limit",
+          "pdf_page": 1,
+          "source_wording": "Room rent is payable up to INR 5,000 per day for a normal room and INR 10,000 per day for ICU.",
+          "interpretation": {
+            "rule_type": "room_rent_limits",
+            "normal_room": {"maximum": 5000, "currency": "INR", "unit": "per_day"},
+            "icu": {"maximum": 10000, "currency": "INR", "unit": "per_day"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "4.2",
+          "section_heading": "Limits",
+          "clause_heading": "Proportionate deduction",
+          "pdf_page": 1,
+          "source_wording": "If the insured stays in a room with rent above the limit in 4.1, room rent is paid up to the limit, and nursing charges, doctor visit charges, surgeon fees, anaesthetist fees and OT charges are paid in the same proportion as the room rent limit bears to the room rent actually charged. Pharmacy, implants, consumables and diagnostics are not reduced.",
+          "interpretation": {
+            "rule_type": "proportionate_deduction",
+            "trigger": "room rent charged exceeds the applicable limit in clause 4.1",
+            "affected_categories": ["nursing charges", "doctor visit charges", "surgeon fees", "anaesthetist fees", "OT charges"],
+            "proportion_basis": "room rent limit compared with room rent actually charged",
+            "not_reduced_under_this_clause": ["pharmacy", "implants", "consumables", "diagnostics"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "4.3",
+          "section_heading": "Limits",
+          "clause_heading": "Cataract sub-limit",
+          "pdf_page": 1,
+          "source_wording": "Cataract surgery is paid up to INR 30,000 per eye, inclusive of all charges, after other deductions.",
+          "interpretation": {
+            "rule_type": "procedure_specific_sublimit",
+            "procedure": "cataract surgery",
+            "maximum": 30000,
+            "currency": "INR",
+            "unit": "per_eye",
+            "includes": "all charges",
+            "applied": "after other deductions"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "5.1",
+          "section_heading": "Exclusions",
+          "clause_heading": "Non-payable items",
+          "pdf_page": 1,
+          "source_wording": "The following are not payable: admission kit, toiletries, attendant charges, documentation charges, gloves, diet charges for attendant, telephone charges, cosmetic charges.",
+          "interpretation": {
+            "rule_type": "explicit_non_payable_expenses",
+            "items": ["admission kit", "toiletries", "attendant charges", "documentation charges", "gloves", "diet charges for attendant", "telephone charges", "cosmetic charges"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "5.2",
+          "section_heading": "Exclusions",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 5.2.",
+          "pdf_page": 1,
+          "source_wording": "Cosmetic treatment, self-inflicted injury and treatment outside India are excluded.",
+          "interpretation": {
+            "rule_type": "explicit_exclusions",
+            "excluded_subjects": ["cosmetic treatment", "self-inflicted injury", "treatment outside India"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "6.1",
+          "section_heading": "Cost sharing",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 6.1.",
+          "pdf_page": 1,
+          "source_wording": "A co-payment of 20% applies to every admissible claim, after all other deductions and sub-limits.",
+          "interpretation": {
+            "rule_type": "copayment",
+            "rate_percent": 20,
+            "applies_to": "every admissible claim",
+            "order": "after all other deductions and sub-limits"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No deductible is specified in this PDF."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "7.1",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.1.",
+          "pdf_page": 1,
+          "source_wording": "Submit the final bill, discharge summary, prescriptions, investigation reports and the member ID within 30 days of discharge.",
+          "interpretation": {
+            "rule_type": "claim_documents_and_deadline",
+            "required_documents": ["final bill", "discharge summary", "prescriptions", "investigation reports", "member ID"],
+            "submission_deadline": {"value": 30, "unit": "days", "trigger": "discharge"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "7.2",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.2.",
+          "pdf_page": 1,
+          "source_wording": "The company may seek further documents.",
+          "interpretation": {
+            "rule_type": "additional_claim_documents",
+            "company_may_request_further_documents": true
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The types of additional documents and any deadline for supplying them are not specified."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "7.3",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.3.",
+          "pdf_page": 1,
+          "source_wording": "Payment is made within 30 days of the last document.",
+          "interpretation": {
+            "rule_type": "payment_timeline",
+            "duration": {"value": 30, "unit": "days"},
+            "trigger": "receipt of the last document"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The clause does not define how the last document is determined."
+        },
+        {
+          "source_document": "senior_policy_wording.pdf",
+          "product_name": "Starr Senior Care",
+          "clause_number": "7.4",
+          "section_heading": "Claims",
+          "clause_heading": "Fraud and misrepresentation",
+          "pdf_page": 1,
+          "source_wording": "Claims supported by duplicate, altered or inconsistent documents will be investigated and may be denied.",
+          "interpretation": {
+            "rule_type": "document_integrity_claim_condition",
+            "investigation_trigger": ["duplicate documents", "altered documents", "inconsistent documents"],
+            "possible_outcome": "claim may be denied"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "Denial is stated as possible after investigation, not automatic."
+        }
+      ],
+      "unresolved_items": [
+        "Annexure II day-care procedure list is referenced but absent from the supplied PDF.",
+        "No maximum hospitalisation duration is specified in the supplied PDF.",
+        "No pre-hospitalization or post-hospitalization expense clause is present in the supplied PDF; coverage status is undetermined.",
+        "No deductible clause is present in the supplied PDF.",
+        "The numeric sum insured and any schedule-level aggregate details are not present.",
+        "No disease/procedure sublimit other than the stated cataract limit is specified in the supplied PDF."
+      ]
+    },
+    {
+      "product_name": "Starr Family Floater",
+      "source_document": "family_policy_wording.pdf",
+      "insurer": "Starr Health Insurance Ltd.",
+      "irdai_registration_number_as_printed": "1XX",
+      "uin_as_printed": "STHHLIP26001V06",
+      "pdf_page_count": 1,
+      "rules": [
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "1.1",
+          "section_heading": "Definitions",
+          "clause_heading": "Hospitalisation",
+          "pdf_page": 1,
+          "source_wording": "Hospitalisation means admission for at least 24 consecutive hours, except day care procedures listed in Annexure II.",
+          "interpretation": {
+            "rule_type": "hospitalisation_definition",
+            "minimum_admission_duration": {"value": 24, "unit": "consecutive_hours"},
+            "exception": {"type": "day_care", "condition": "procedure is listed in Annexure II"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "Annexure II is not included in this supplied one-page PDF, so the eligible day-care procedure list cannot be verified."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "1.2",
+          "section_heading": "Definitions",
+          "clause_heading": "Network hospital",
+          "pdf_page": 1,
+          "source_wording": "Network hospital means a hospital empanelled with Starr Health.",
+          "interpretation": {
+            "rule_type": "definition",
+            "term": "network_hospital",
+            "meaning": "hospital empanelled with Starr Health"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "This clause defines the term only; it does not state that treatment must occur at a network hospital."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "1.3",
+          "section_heading": "Definitions",
+          "clause_heading": "Sum insured",
+          "pdf_page": 1,
+          "source_wording": "Sum insured is the maximum amount payable in a policy year.",
+          "interpretation": {
+            "rule_type": "annual_aggregate_ceiling",
+            "ceiling": "sum insured",
+            "period": "policy year",
+            "numeric_sum_insured_specified": false
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No numeric sum insured, family-level sharing terms, restoration benefit, or other aggregate limit is stated in this PDF."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "2.1",
+          "section_heading": "Coverage",
+          "clause_heading": "In-patient treatment",
+          "pdf_page": 1,
+          "source_wording": "In-patient treatment: room rent, nursing, doctor and surgeon fees, OT charges, medicines, implants, consumables and diagnostics incurred during hospitalisation, subject to the limits in Section 4.",
+          "interpretation": {
+            "rule_type": "in_patient_expense_scope",
+            "expense_categories": ["room rent", "nursing", "doctor fees", "surgeon fees", "OT charges", "medicines", "implants", "consumables", "diagnostics"],
+            "condition": "incurred during hospitalisation",
+            "subject_to": "limits in Section 4"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No pre-hospitalization or post-hospitalization expense rule appears in the supplied wording; this clause does not establish whether those expenses are covered or excluded."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "3.1",
+          "section_heading": "Waiting periods",
+          "clause_heading": "Initial waiting period",
+          "pdf_page": 1,
+          "source_wording": "Expenses for any illness contracted within 30 days of the first policy start date are not payable. This does not apply to accidents.",
+          "interpretation": {
+            "rule_type": "initial_waiting_period",
+            "duration": {"value": 30, "unit": "days"},
+            "starts_from": "first policy start date",
+            "applies_to": "illness contracted within the period",
+            "accident_exception": true
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "3.2",
+          "section_heading": "Waiting periods",
+          "clause_heading": "Specific waiting period",
+          "pdf_page": 1,
+          "source_wording": "Treatment of cataract, inguinal hernia, knee replacement, hysterectomy and kidney stones is payable only after 24 months of continuous coverage from the first policy start date.",
+          "interpretation": {
+            "rule_type": "condition_specific_waiting_period",
+            "conditions": ["cataract", "inguinal hernia", "knee replacement", "hysterectomy", "kidney stones"],
+            "duration": {"value": 24, "unit": "months"},
+            "continuity_required": true,
+            "starts_from": "first policy start date"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "4.1",
+          "section_heading": "Limits",
+          "clause_heading": "Room rent limit",
+          "pdf_page": 1,
+          "source_wording": "Room rent is payable up to INR 6,000 per day for a normal room and INR 12,000 per day for ICU.",
+          "interpretation": {
+            "rule_type": "room_rent_limits",
+            "normal_room": {"maximum": 6000, "currency": "INR", "unit": "per_day"},
+            "icu": {"maximum": 12000, "currency": "INR", "unit": "per_day"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "4.2",
+          "section_heading": "Limits",
+          "clause_heading": "Proportionate deduction",
+          "pdf_page": 1,
+          "source_wording": "If the insured stays in a room with rent above the limit in 4.1, room rent is paid up to the limit, and nursing charges, doctor visit charges, surgeon fees, anaesthetist fees and OT charges are paid in the same proportion as the room rent limit bears to the room rent actually charged. Pharmacy, implants, consumables and diagnostics are not reduced.",
+          "interpretation": {
+            "rule_type": "proportionate_deduction",
+            "trigger": "room rent charged exceeds the applicable limit in clause 4.1",
+            "affected_categories": ["nursing charges", "doctor visit charges", "surgeon fees", "anaesthetist fees", "OT charges"],
+            "proportion_basis": "room rent limit compared with room rent actually charged",
+            "not_reduced_under_this_clause": ["pharmacy", "implants", "consumables", "diagnostics"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "4.3",
+          "section_heading": "Limits",
+          "clause_heading": "Cataract sub-limit",
+          "pdf_page": 1,
+          "source_wording": "Cataract surgery is paid up to INR 35,000 per eye, inclusive of all charges, after other deductions.",
+          "interpretation": {
+            "rule_type": "procedure_specific_sublimit",
+            "procedure": "cataract surgery",
+            "maximum": 35000,
+            "currency": "INR",
+            "unit": "per_eye",
+            "includes": "all charges",
+            "applied": "after other deductions"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "5.1",
+          "section_heading": "Exclusions",
+          "clause_heading": "Non-payable items",
+          "pdf_page": 1,
+          "source_wording": "The following are not payable: admission kit, toiletries, attendant charges, documentation charges, gloves, diet charges for attendant, telephone charges, cosmetic charges.",
+          "interpretation": {
+            "rule_type": "explicit_non_payable_expenses",
+            "items": ["admission kit", "toiletries", "attendant charges", "documentation charges", "gloves", "diet charges for attendant", "telephone charges", "cosmetic charges"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "5.2",
+          "section_heading": "Exclusions",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 5.2.",
+          "pdf_page": 1,
+          "source_wording": "Cosmetic treatment, self-inflicted injury and treatment outside India are excluded.",
+          "interpretation": {
+            "rule_type": "explicit_exclusions",
+            "excluded_subjects": ["cosmetic treatment", "self-inflicted injury", "treatment outside India"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "6.1",
+          "section_heading": "Cost sharing",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 6.1.",
+          "pdf_page": 1,
+          "source_wording": "No co-payment applies.",
+          "interpretation": {
+            "rule_type": "copayment",
+            "applies": false
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No deductible is specified in this PDF."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "7.1",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.1.",
+          "pdf_page": 1,
+          "source_wording": "Submit the final bill, discharge summary, prescriptions, investigation reports and the member ID within 30 days of discharge.",
+          "interpretation": {
+            "rule_type": "claim_documents_and_deadline",
+            "required_documents": ["final bill", "discharge summary", "prescriptions", "investigation reports", "member ID"],
+            "submission_deadline": {"value": 30, "unit": "days", "trigger": "discharge"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "7.2",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.2.",
+          "pdf_page": 1,
+          "source_wording": "The company may seek further documents.",
+          "interpretation": {
+            "rule_type": "additional_claim_documents",
+            "company_may_request_further_documents": true
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The types of additional documents and any deadline for supplying them are not specified."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "7.3",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.3.",
+          "pdf_page": 1,
+          "source_wording": "Payment is made within 30 days of the last document.",
+          "interpretation": {
+            "rule_type": "payment_timeline",
+            "duration": {"value": 30, "unit": "days"},
+            "trigger": "receipt of the last document"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The clause does not define how the last document is determined."
+        },
+        {
+          "source_document": "family_policy_wording.pdf",
+          "product_name": "Starr Family Floater",
+          "clause_number": "7.4",
+          "section_heading": "Claims",
+          "clause_heading": "Fraud and misrepresentation",
+          "pdf_page": 1,
+          "source_wording": "Claims supported by duplicate, altered or inconsistent documents will be investigated and may be denied.",
+          "interpretation": {
+            "rule_type": "document_integrity_claim_condition",
+            "investigation_trigger": ["duplicate documents", "altered documents", "inconsistent documents"],
+            "possible_outcome": "claim may be denied"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "Denial is stated as possible after investigation, not automatic."
+        }
+      ],
+      "unresolved_items": [
+        "Annexure II day-care procedure list is referenced but absent from the supplied PDF.",
+        "No maximum hospitalisation duration is specified in the supplied PDF.",
+        "No pre-hospitalization or post-hospitalization expense clause is present in the supplied PDF; coverage status is undetermined.",
+        "No deductible clause is present in the supplied PDF.",
+        "The numeric sum insured and any schedule-level aggregate details are not present.",
+        "No disease/procedure sublimit other than the stated cataract limit is specified in the supplied PDF."
+      ]
+    },
+    {
+      "product_name": "Starr Smart Health",
+      "source_document": "smart_policy_wording.pdf",
+      "insurer": "Starr Health Insurance Ltd.",
+      "irdai_registration_number_as_printed": "1XX",
+      "uin_as_printed": "STHHLIP26001V05",
+      "pdf_page_count": 1,
+      "rules": [
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "1.1",
+          "section_heading": "Definitions",
+          "clause_heading": "Hospitalisation",
+          "pdf_page": 1,
+          "source_wording": "Hospitalisation means admission for at least 24 consecutive hours, except day care procedures listed in Annexure II.",
+          "interpretation": {
+            "rule_type": "hospitalisation_definition",
+            "minimum_admission_duration": {"value": 24, "unit": "consecutive_hours"},
+            "exception": {"type": "day_care", "condition": "procedure is listed in Annexure II"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "Annexure II is not included in this supplied one-page PDF, so the eligible day-care procedure list cannot be verified."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "1.2",
+          "section_heading": "Definitions",
+          "clause_heading": "Network hospital",
+          "pdf_page": 1,
+          "source_wording": "Network hospital means a hospital empanelled with Starr Health.",
+          "interpretation": {
+            "rule_type": "definition",
+            "term": "network_hospital",
+            "meaning": "hospital empanelled with Starr Health"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "This clause defines the term only; it does not state that treatment must occur at a network hospital."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "1.3",
+          "section_heading": "Definitions",
+          "clause_heading": "Sum insured",
+          "pdf_page": 1,
+          "source_wording": "Sum insured is the maximum amount payable in a policy year.",
+          "interpretation": {
+            "rule_type": "annual_aggregate_ceiling",
+            "ceiling": "sum insured",
+            "period": "policy year",
+            "numeric_sum_insured_specified": false
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No numeric sum insured, family-level sharing terms, restoration benefit, or other aggregate limit is stated in this PDF."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "2.1",
+          "section_heading": "Coverage",
+          "clause_heading": "In-patient treatment",
+          "pdf_page": 1,
+          "source_wording": "In-patient treatment: room rent, nursing, doctor and surgeon fees, OT charges, medicines, implants, consumables and diagnostics incurred during hospitalisation, subject to the limits in Section 4.",
+          "interpretation": {
+            "rule_type": "in_patient_expense_scope",
+            "expense_categories": ["room rent", "nursing", "doctor fees", "surgeon fees", "OT charges", "medicines", "implants", "consumables", "diagnostics"],
+            "condition": "incurred during hospitalisation",
+            "subject_to": "limits in Section 4"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No pre-hospitalization or post-hospitalization expense rule appears in the supplied wording; this clause does not establish whether those expenses are covered or excluded."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "3.1",
+          "section_heading": "Waiting periods",
+          "clause_heading": "Initial waiting period",
+          "pdf_page": 1,
+          "source_wording": "Expenses for any illness contracted within 30 days of the first policy start date are not payable. This does not apply to accidents.",
+          "interpretation": {
+            "rule_type": "initial_waiting_period",
+            "duration": {"value": 30, "unit": "days"},
+            "starts_from": "first policy start date",
+            "applies_to": "illness contracted within the period",
+            "accident_exception": true
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "3.2",
+          "section_heading": "Waiting periods",
+          "clause_heading": "Specific waiting period",
+          "pdf_page": 1,
+          "source_wording": "Treatment of cataract, inguinal hernia, knee replacement, hysterectomy and kidney stones is payable only after 24 months of continuous coverage from the first policy start date.",
+          "interpretation": {
+            "rule_type": "condition_specific_waiting_period",
+            "conditions": ["cataract", "inguinal hernia", "knee replacement", "hysterectomy", "kidney stones"],
+            "duration": {"value": 24, "unit": "months"},
+            "continuity_required": true,
+            "starts_from": "first policy start date"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "4.1",
+          "section_heading": "Limits",
+          "clause_heading": "Room rent limit",
+          "pdf_page": 1,
+          "source_wording": "Room rent is payable up to 1% of the sum insured per day for a normal room and 2% of the sum insured per day for ICU.",
+          "interpretation": {
+            "rule_type": "room_rent_limits",
+            "normal_room": {"maximum": 1, "unit": "percent_of_sum_insured_per_day"},
+            "icu": {"maximum": 2, "unit": "percent_of_sum_insured_per_day"},
+            "numeric_sum_insured_specified": false
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The limit is defined as a percentage of sum insured, but the numeric sum insured is absent from the supplied PDF."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "4.2",
+          "section_heading": "Limits",
+          "clause_heading": "Proportionate deduction",
+          "pdf_page": 1,
+          "source_wording": "If the insured stays in a room with rent above the limit in 4.1, room rent is paid up to the limit, and nursing charges, doctor visit charges, surgeon fees, anaesthetist fees and OT charges are paid in the same proportion as the room rent limit bears to the room rent actually charged. Pharmacy, implants, consumables and diagnostics are not reduced.",
+          "interpretation": {
+            "rule_type": "proportionate_deduction",
+            "trigger": "room rent charged exceeds the applicable limit in clause 4.1",
+            "affected_categories": ["nursing charges", "doctor visit charges", "surgeon fees", "anaesthetist fees", "OT charges"],
+            "proportion_basis": "room rent limit compared with room rent actually charged",
+            "not_reduced_under_this_clause": ["pharmacy", "implants", "consumables", "diagnostics"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "4.3",
+          "section_heading": "Limits",
+          "clause_heading": "Cataract sub-limit",
+          "pdf_page": 1,
+          "source_wording": "Cataract surgery is paid up to INR 40,000 per eye, inclusive of all charges, after other deductions.",
+          "interpretation": {
+            "rule_type": "procedure_specific_sublimit",
+            "procedure": "cataract surgery",
+            "maximum": 40000,
+            "currency": "INR",
+            "unit": "per_eye",
+            "includes": "all charges",
+            "applied": "after other deductions"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "5.1",
+          "section_heading": "Exclusions",
+          "clause_heading": "Non-payable items",
+          "pdf_page": 1,
+          "source_wording": "The following are not payable: admission kit, toiletries, attendant charges, documentation charges, gloves, diet charges for attendant, telephone charges, cosmetic charges.",
+          "interpretation": {
+            "rule_type": "explicit_non_payable_expenses",
+            "items": ["admission kit", "toiletries", "attendant charges", "documentation charges", "gloves", "diet charges for attendant", "telephone charges", "cosmetic charges"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "5.2",
+          "section_heading": "Exclusions",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 5.2.",
+          "pdf_page": 1,
+          "source_wording": "Cosmetic treatment, self-inflicted injury and treatment outside India are excluded.",
+          "interpretation": {
+            "rule_type": "explicit_exclusions",
+            "excluded_subjects": ["cosmetic treatment", "self-inflicted injury", "treatment outside India"]
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "6.1",
+          "section_heading": "Cost sharing",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 6.1.",
+          "pdf_page": 1,
+          "source_wording": "A co-payment of 10% applies when the insured person is aged 61 or above at admission, after all other deductions and sub-limits.",
+          "interpretation": {
+            "rule_type": "copayment",
+            "rate_percent": 10,
+            "condition": {"insured_person_age_at_admission": {"minimum": 61, "unit": "years"}},
+            "order": "after all other deductions and sub-limits"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "No deductible is specified in this PDF."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "7.1",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.1.",
+          "pdf_page": 1,
+          "source_wording": "Submit the final bill, discharge summary, prescriptions, investigation reports and the member ID within 30 days of discharge.",
+          "interpretation": {
+            "rule_type": "claim_documents_and_deadline",
+            "required_documents": ["final bill", "discharge summary", "prescriptions", "investigation reports", "member ID"],
+            "submission_deadline": {"value": 30, "unit": "days", "trigger": "discharge"}
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": null
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "7.2",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.2.",
+          "pdf_page": 1,
+          "source_wording": "The company may seek further documents.",
+          "interpretation": {
+            "rule_type": "additional_claim_documents",
+            "company_may_request_further_documents": true
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The types of additional documents and any deadline for supplying them are not specified."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "7.3",
+          "section_heading": "Claims",
+          "clause_heading": null,
+          "heading_status": "No separate subheading is printed for clause 7.3.",
+          "pdf_page": 1,
+          "source_wording": "Payment is made within 30 days of the last document.",
+          "interpretation": {
+            "rule_type": "payment_timeline",
+            "duration": {"value": 30, "unit": "days"},
+            "trigger": "receipt of the last document"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "The clause does not define how the last document is determined."
+        },
+        {
+          "source_document": "smart_policy_wording.pdf",
+          "product_name": "Starr Smart Health",
+          "clause_number": "7.4",
+          "section_heading": "Claims",
+          "clause_heading": "Fraud and misrepresentation",
+          "pdf_page": 1,
+          "source_wording": "Claims supported by duplicate, altered or inconsistent documents will be investigated and may be denied.",
+          "interpretation": {
+            "rule_type": "document_integrity_claim_condition",
+            "investigation_trigger": ["duplicate documents", "altered documents", "inconsistent documents"],
+            "possible_outcome": "claim may be denied"
+          },
+          "extraction_method": "embedded_text",
+          "uncertainty_or_missing_information": "Denial is stated as possible after investigation, not automatic."
+        }
+      ],
+      "unresolved_items": [
+        "Annexure II day-care procedure list is referenced but absent from the supplied PDF.",
+        "No maximum hospitalisation duration is specified in the supplied PDF.",
+        "No pre-hospitalization or post-hospitalization expense clause is present in the supplied PDF; coverage status is undetermined.",
+        "No deductible clause is present in the supplied PDF.",
+        "The numeric sum insured and any schedule-level aggregate details are not present.",
+        "No disease/procedure sublimit other than the stated cataract limit is specified in the supplied PDF."
+      ]
+    }
+  ],
+  "extraction_scope_notes": [
+    "Only wording visible in the three supplied PDFs is cataloged; no generic insurance terms have been added.",
+    "The supplied files contain one PDF page each. Referenced Annexure II and policy schedule material are not present in those files.",
+    "Absence of pre/post-hospitalization or deductible wording is recorded as undetermined/not specified in these supplied PDFs, not as an exclusion or confirmation of no benefit.",
+    "This is an inventory only; no adjudication calculations or coverage decisions are implemented."
+  ]
+}

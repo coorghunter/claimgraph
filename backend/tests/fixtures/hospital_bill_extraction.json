@@ -1,0 +1,124 @@
+{
+  "dataset": "hospital_bill_extraction_regression",
+  "version": 1,
+  "description": "OCR-text and layout regression corpus for conservative hospital-bill monetary extraction.",
+  "cases": [
+    {
+      "id": "itemized-adjustments",
+      "pages": [
+        {
+          "text": "HOSPITAL FINAL BILL\nInvoice No: INV-2026-889\nDescription Qty Rate Amount\nRoom charges 2 5000 10000\nConsultation 1 800 800\nSubtotal 10,800\nDiscount 800\nCGST 9% 900\nSGST 9% 900\nAdvance paid 1,000\nNet payable 10,800"
+        }
+      ],
+      "line_item_amounts": ["10000", "800"],
+      "line_item_descriptions": ["Room charges", "Consultation"],
+      "total_candidates": ["10800"],
+      "selected_total": "10800",
+      "review_required": false
+    },
+    {
+      "id": "ocr-confusions",
+      "pages": [
+        {
+          "text": "HOSPITAL BILL\nT0TAL PAYAB1E: INR 12,5O0"
+        }
+      ],
+      "line_item_amounts": [],
+      "line_item_descriptions": [],
+      "total_candidates": ["12500"],
+      "selected_total": "12500",
+      "review_required": false
+    },
+    {
+      "id": "identifiers-adjacent-to-charges",
+      "pages": [
+        {
+          "text": "FINAL HOSPITAL BILL\nInvoice No: 9876543210\nPhone: +91 9876543210\nDOB: 1976-04-23\nReference: REF-908771\nRoom charges: INR 8,000\nNursing charges: 1,200\nTotal billed: ₹ 9,200"
+        }
+      ],
+      "line_item_amounts": ["8000", "1200"],
+      "line_item_descriptions": ["Room charges", "Nursing charges"],
+      "total_candidates": ["9200"],
+      "selected_total": "9200",
+      "review_required": false
+    },
+    {
+      "id": "multi-page-table",
+      "pages": [
+        {
+          "text": "HOSPITAL BILL\nParticulars Amount\nMedicines 5,000"
+        },
+        {
+          "text": "Laboratory charges 2,000\nSub total 7,000\nFinal amount due 7,000"
+        }
+      ],
+      "line_item_amounts": ["5000", "2000"],
+      "line_item_descriptions": ["Medicines", "Laboratory charges"],
+      "total_candidates": ["7000"],
+      "selected_total": "7000",
+      "review_required": false
+    },
+    {
+      "id": "conflicting-final-totals",
+      "pages": [
+        {
+          "text": "HOSPITAL FINAL BILL\nGrand Total: 18,000\nAmount Payable: 17,500"
+        }
+      ],
+      "line_item_amounts": [],
+      "line_item_descriptions": [],
+      "total_candidates": ["18000", "17500"],
+      "selected_total": null,
+      "review_required": true
+    },
+    {
+      "id": "isolated-identifiers-on-bill",
+      "pages": [
+        {
+          "text": "HOSPITAL BILL\n9876543210\n03/04/2026\nReference: 9000000\nContact Phone: +91 9876543210"
+        }
+      ],
+      "line_item_amounts": [],
+      "line_item_descriptions": [],
+      "total_candidates": [],
+      "selected_total": null,
+      "review_required": true
+    },
+    {
+      "id": "spatial-columns",
+      "pages": [
+        {
+          "text": "Hospital Bill\nParticulars Amount\nRoom charges 45000\nTotal payable 45000",
+          "layout": [
+            {"text": "Hospital Bill", "x0": 10, "y0": 0, "x1": 90, "y1": 8},
+            {"text": "Particulars", "x0": 10, "y0": 10, "x1": 80, "y1": 18},
+            {"text": "Amount", "x0": 200, "y0": 10, "x1": 245, "y1": 18},
+            {"text": "Room charges", "x0": 10, "y0": 20, "x1": 100, "y1": 28},
+            {"text": "45000", "x0": 200, "y0": 20, "x1": 230, "y1": 28},
+            {"text": "Total payable", "x0": 10, "y0": 30, "x1": 100, "y1": 38},
+            {"text": "45000", "x0": 200, "y0": 30, "x1": 230, "y1": 38}
+          ]
+        }
+      ],
+      "line_item_amounts": ["45000"],
+      "line_item_descriptions": ["Room charges"],
+      "total_candidates": ["45000"],
+      "selected_total": "45000",
+      "review_required": false
+    },
+    {
+      "id": "id-document-with-money-like-values",
+      "pages": [
+        {
+          "text": "GOVERNMENT IDENTITY CARD\nAadhaar Number: 1234 5678 9012\nTotal Billed: ₹ 500000\nPhone: 9876543210",
+          "document_type": "id"
+        }
+      ],
+      "line_item_amounts": [],
+      "line_item_descriptions": [],
+      "total_candidates": [],
+      "selected_total": null,
+      "review_required": true
+    }
+  ]
+}

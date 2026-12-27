@@ -1,0 +1,30 @@
+[project]
+name = "claimgraph-backend"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "alembic>=1.13",
+    "argon2-cffi>=23.1,<26",
+    "fastapi>=0.115",
+    "numpy>=1.24",
+    "opentelemetry-api>=1.44,<1.46",
+    "paddleocr>=2.7",
+    "pillow>=11",
+    "psycopg[binary]>=3.1",
+    "pydantic-settings>=2.7",
+    "pymupdf>=1.25",
+    "pytesseract>=0.3",
+    "python-multipart>=0.0.18",
+    "sqlalchemy>=2.0",
+    "uvicorn>=0.34",
+]
+
+[project.optional-dependencies]
+test = [
+    "httpx2>=2.0",
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

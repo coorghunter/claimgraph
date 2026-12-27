@@ -1,0 +1,53 @@
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+
+# Node / Next.js
+**/node_modules/
+**/.next/
+**/tsconfig.tsbuildinfo
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime uploads and private claim data
+data/uploads/
+backend/data/uploads/
+
+# Logs and temporary files
+*.log
+.DS_Store
+
+# VS code files
+.vscode/
+
+# Uploaded claim documents and metadata
+data/uploads/
+data/claims/
+
+# Evaluation-only data
+data/gold_set_20.json
+data/evaluation/
+data/claims_index.json
+
+# Client-provided policy documents
+data/policies/*.pdf
+
+# Evaluation reports
+reports/evaluation/
