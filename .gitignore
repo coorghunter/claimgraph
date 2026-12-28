@@ -41,11 +41,6 @@ backend/data/uploads/
 data/uploads/
 data/claims/
 
-# Evaluation-only data
-data/gold_set_20.json
-data/evaluation/
-data/claims_index.json
-
 # Client-provided policy documents
 data/policies/*.pdf
 

@@ -1,0 +1,1185 @@
+{
+  "fixture_type": "manual_review_baseline",
+  "description": "Preliminary manually reviewed evidence reference for a sample of investigated claims. Not the official gold set. All values are transcribed from OCR investigation reports and preserve source defects exactly; nothing has been corrected against any gold dataset.",
+  "evidence_basis": "OCR text only (reports/evidence_problem_claims.txt, reports/evidence_investigation.txt, reports/evidence_investigation_2.txt). No observation in this fixture is visually verified against the source images.",
+  "verification_statuses": {
+    "ocr_read": "Value read from OCR text of the cited document page; not visually verified.",
+    "ocr_ambiguous": "OCR text supports the value only partially or with noise; flagged for review."
+  },
+  "claims": [
+    {
+      "claim_id": "CLM001",
+      "fields": {
+        "patient_name": {
+          "value": "Geeta Menon",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Consistent across bill and discharge summary."
+        },
+        "hospital_name": {
+          "value": "Apollo Lite Clinic",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Also appears in scan_01.pdf bill header as 'Apollo Lite Clinic'."
+        },
+        "admission_date": {
+          "value": "2026-11-21",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "discharge_date": {
+          "value": "2026-11-27",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "diagnosis": {
+          "value": "Dengue fever (490)",
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "ICD code read as (490) in OCR; dengue is A90 in sibling claims, so the digit may be an OCR error."
+        },
+        "total_billed": {
+          "value": 51950.00,
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR line: 'TOTAL 51,950.00'."
+        },
+        "invoice_number": {
+          "value": "APO/2026/17113",
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR line is 'BIL No: ‘APO/2026/17113'; label misread as 'BIL' and value carries a leading quote mark."
+        }
+      },
+      "bill_line_items": [
+        {
+          "amount": 30000.00,
+          "description": "Room rent",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 4800.00,
+          "description": "Nursing charges",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 7280.00,
+          "description": "Doctor visit charges",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 5300.00,
+          "description": "Pharmacy",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 2800.00,
+          "description": "Diagnostics",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 1200.00,
+          "description": "Consumables",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 400.00,
+          "description": "Diet charges for attendant",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 250.00,
+          "description": "Gloves",
+          "source": "scan_01.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        }
+      ],
+      "treating_doctor": {
+        "value": "Dr. K. Raman",
+        "status": "ocr_ambiguous",
+        "provenance": [
+          {
+            "source": "scan_03.pdf",
+            "page": 1
+          }
+        ],
+        "notes": "OCR line is ''Treating doctor: Dr. K. Raman' with a stray leading quote; the bill's authorised signatory ('Patil') is not the treating doctor."
+      },
+      "review_findings": {
+        "financial_discrepancies": [
+          {
+            "detail": "Bill line items sum to 52030.00 but the printed TOTAL is 51,950.00; the 80.00 difference is preserved as found (the itemized charges do not reconcile with the printed total).",
+            "line_item_sum": 52030.00,
+            "printed_total": 51950.00
+          }
+        ],
+        "duplicate_document_candidates": [],
+        "impossible_date_chronology": [],
+        "missing_extraction_candidates": [
+          {
+            "field": "invoice_number",
+            "detail": "Not extracted automatically because of the misread 'BIL No:' label; value recorded here from OCR only."
+          },
+          {
+            "field": "doctor_name",
+            "detail": "Treating doctor not auto-extracted; manually recorded as 'Dr. K. Raman' from the discharge summary, distinct from prescription author 'Dr. P. Sinha'."
+          }
+        ],
+        "conflicting_doctor_names": [
+          {
+            "detail": "Prescription is signed 'Dr. P. Sinha' while the discharge summary names 'Dr. K. Raman' as treating doctor; the prescription author is not treated as the treating doctor."
+          }
+        ],
+        "suspicious_ocr_values": [
+          {
+            "source": "scan_01.pdf",
+            "page": 1,
+            "detail": "'BIL No' label and leading quote in invoice number."
+          },
+          {
+            "source": "scan_03.pdf",
+            "page": 1,
+            "detail": "Diagnosis ICD code read as (490)."
+          }
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM008",
+      "fields": {
+        "patient_name": {
+          "value": "Arvind Rao",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Not auto-extracted (OCR read 'Nami Arvind Rao' / 'Patient Arvind Rao' without a colon), but the name is clearly present on both pages."
+        },
+        "hospital_name": {
+          "value": "Apollo Lite Clinic",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Also on scan_04.pdf bill header."
+        },
+        "admission_date": {
+          "value": "2026-11-17",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "discharge_date": {
+          "value": "2026-11-22",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "scan_02.pdf line is partially OCR-corrupted: 'Date of discharg 2026-11-22'."
+        },
+        "diagnosis": {
+          "value": "Dengue fever (A90)",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "total_billed": {
+          "value": 97250.00,
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR line 'TOTAL 97,250.00'; line items sum to 57330.00, a 39920.00 shortfall. Amount preserved as printed."
+        },
+        "invoice_number": {
+          "value": "APO/2026/61571",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        }
+      },
+      "bill_line_items": [
+        {
+          "amount": 35000.00,
+          "description": "Room rent",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 4000.00,
+          "description": "Nursing charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 6000.00,
+          "description": "Doctor visit charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 3100.00,
+          "description": "Pharmacy",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "OCR shows '3, 100.00' (internal space); read as 3100.00."
+        },
+        {
+          "amount": 4400.00,
+          "description": "Diagnostics",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 4180.00,
+          "description": "Consumables",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "Unusually specific value; flagged for visual check."
+        },
+        {
+          "amount": 250.00,
+          "description": "Cosmetic charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 400.00,
+          "description": "Telephone charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        }
+      ],
+      "treating_doctor": {
+        "value": "Dr. K. Raman",
+        "status": "ocr_read",
+        "provenance": [
+          {
+            "source": "scan_02.pdf",
+            "page": 1
+          }
+        ],
+        "notes": null
+      },
+      "review_findings": {
+        "financial_discrepancies": [
+          {
+            "detail": "Printed TOTAL 97,250.00 vs line-item sum 57330.00 (with pharmacy read as 3,100.00); large shortfall suggests an OCR-missed or misread charge line. Values preserved as printed.",
+            "line_item_sum": 57330.00,
+            "printed_total": 97250.00
+          }
+        ],
+        "duplicate_document_candidates": [],
+        "impossible_date_chronology": [],
+        "missing_extraction_candidates": [
+          {
+            "field": "patient_name",
+            "detail": "Automated extraction found no patient name; manually read from OCR of scan_02.pdf and scan_04.pdf."
+          }
+        ],
+        "conflicting_doctor_names": [
+          {
+            "detail": "Prescription signed 'Dr. A. Mehta'; discharge summary treating doctor is 'Dr. K. Raman'. Not a conflict for the treating-doctor field."
+          }
+        ],
+        "suspicious_ocr_values": [
+          {
+            "source": "scan_04.pdf",
+            "page": 1,
+            "detail": "'Pharmacy 3, 100.00' contains an implausible internal space."
+          },
+          {
+            "source": "scan_04.pdf",
+            "page": 1,
+            "detail": "Consumables 4,180.00 does not fit the pattern of sibling claims' consumable charges."
+          },
+          {
+            "source": "scan_02.pdf",
+            "page": 1,
+            "detail": "'Date of discharg' label truncated by OCR."
+          }
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM016",
+      "fields": {
+        "patient_name": {
+          "value": "Anita Bhatt",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Not auto-extracted ('Name: Anita Bhatt' was read but missed by the extractor); present on both pages."
+        },
+        "hospital_name": {
+          "value": "Lotus Eye Centre",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Not auto-extracted; header present on both discharge summary and bill."
+        },
+        "admission_date": {
+          "value": "2026-10-16",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "discharge_date": {
+          "value": "2026-10-14",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Preserved exactly: discharge (2026-10-14) precedes admission (2026-10-16). See impossible_date_chronology."
+        },
+        "diagnosis": {
+          "value": "Cataract (H25.9)",
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Discharge summary lists the diagnosis on a line without a printed label in OCR ('Cataract (H25.9)'), which is why automatic extraction missed it."
+        },
+        "total_billed": {
+          "value": 139250.00,
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR line: 'TOTAL 139,250.00'."
+        },
+        "invoice_number": {
+          "value": "1.07/2026/94934",
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR reads '1.07/2026/94934'; sibling claims use an alphabetic office prefix (e.g. APO, SUN), so '1.07' may be a misread prefix (possibly 'LO7' or similar). Preserved as printed."
+        }
+      },
+      "bill_line_items": [
+        {
+          "amount": 18000.00,
+          "description": "Room rent",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 800.00,
+          "description": "Nursing charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 1200.00,
+          "description": "Doctor visit charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 45000.00,
+          "description": "Surgeon fees",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 9000.00,
+          "description": "Anaesthetist fees",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 12000.08,
+          "description": "OT charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "Printed as 12,000.08; the .08 paise value is implausible and likely an OCR misread of 12,000.00. Preserved as printed."
+        },
+        {
+          "amount": 32000.00,
+          "description": "Implants",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 11300.00,
+          "description": "Pharmacy",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 5300.00,
+          "description": "Diagnostics",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 4400.00,
+          "description": "Consumables",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 250.00,
+          "description": "Telephone charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        }
+      ],
+      "treating_doctor": {
+        "value": "Dr. S. Kapoor",
+        "status": "ocr_ambiguous",
+        "provenance": [
+          {
+            "source": "scan_01.pdf",
+            "page": 1
+          }
+        ],
+        "notes": "OCR shows ''Treating doctor: Dr. S. Kapoor' with a stray leading quote; not auto-extracted."
+      },
+      "review_findings": {
+        "financial_discrepancies": [
+          {
+            "detail": "Line items sum to 139250.08 against printed TOTAL 139,250.00; the 0.08 difference comes from the '12,000.08' OT charges line.",
+            "line_item_sum": 139250.08,
+            "printed_total": 139250.00
+          }
+        ],
+        "duplicate_document_candidates": [],
+        "impossible_date_chronology": [
+          {
+            "detail": "Discharge date 2026-10-14 is before admission date 2026-10-16 on both scan_01.pdf and scan_02.pdf. Preserved exactly as printed; likely a data-generation or transcription defect.",
+            "admission_date": "2026-10-16",
+            "discharge_date": "2026-10-14"
+          }
+        ],
+        "missing_extraction_candidates": [
+          {
+            "field": "patient_name",
+            "detail": "Present in OCR but not auto-extracted."
+          },
+          {
+            "field": "hospital_name",
+            "detail": "Header present on two pages but not auto-extracted."
+          },
+          {
+            "field": "diagnosis",
+            "detail": "Diagnosis line unlabeled in OCR; not auto-extracted."
+          },
+          {
+            "field": "doctor_name",
+            "detail": "'Treating doctor' present but not auto-extracted at investigation time."
+          }
+        ],
+        "conflicting_doctor_names": [
+          {
+            "detail": "Prescription signed 'Dr. A. Mehta' (OCR: 'Dra, Mehta'); discharge summary treating doctor is 'Dr. S. Kapoor'. Not a conflict for the treating-doctor field."
+          }
+        ],
+        "suspicious_ocr_values": [
+          {
+            "source": "scan_02.pdf",
+            "page": 1,
+            "detail": "OT charges printed as 12,000.08 (implausible paise)."
+          },
+          {
+            "source": "scan_02.pdf",
+            "page": 1,
+            "detail": "Invoice prefix '1.07' inconsistent with sibling claims' alphabetic prefixes."
+          },
+          {
+            "source": "IMG_8833.jpg",
+            "page": 1,
+            "detail": "Prescription date read as '2026-10.44' (corrupted)."
+          }
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM032",
+      "fields": {
+        "patient_name": {
+          "value": "Lalitha Bhatt",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_06.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Prescription (IMG_1302.jpg) OCR reads the name as 'Calitha Bhatt'; treated as the same person with an OCR error, not a conflicting identity."
+        },
+        "hospital_name": {
+          "value": "Sunrise Multispeciality Hospital",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_06.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Not auto-extracted at investigation time; header present on bill and discharge summary."
+        },
+        "admission_date": {
+          "value": "2026-10-04",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_06.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "discharge_date": {
+          "value": "2026-10-07",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_06.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "diagnosis": {
+          "value": "Typhoid fever (A01.0)",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_06.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Unlabeled diagnosis line in the discharge summary OCR; not auto-extracted at investigation time."
+        },
+        "total_billed": {
+          "value": 35950.00,
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Same total printed on both invoice PDFs, which are duplicate candidates for one bill, not two bills."
+        },
+        "invoice_number": {
+          "value": "SUN/2026/91722",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_03.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Identical on both invoice PDFs, confirming they are duplicates of a single bill."
+        }
+      },
+      "bill_line_items": [
+        {
+          "amount": 12600.00,
+          "description": "Room rent",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "Also on scan_03.pdf (duplicate invoice)."
+        },
+        {
+          "amount": 2400.00,
+          "description": "Nursing charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "Also on scan_03.pdf (duplicate invoice)."
+        },
+        {
+          "amount": 3600.00,
+          "description": "Doctor visit charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "Also on scan_03.pdf (duplicate invoice)."
+        },
+        {
+          "amount": 8700.00,
+          "description": "Pharmacy",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "OCR shows '8, 700.00' (internal space); read as 8700.00. Also on scan_03.pdf (duplicate invoice)."
+        },
+        {
+          "amount": 3700.00,
+          "description": "Diagnostics",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "Also on scan_03.pdf (duplicate invoice)."
+        },
+        {
+          "amount": 4700.00,
+          "description": "Consumables",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "Also on scan_03.pdf (duplicate invoice)."
+        },
+        {
+          "amount": 250.00,
+          "description": "Documentation charges",
+          "source": "scan_02.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "Also on scan_03.pdf (duplicate invoice)."
+        }
+      ],
+      "treating_doctor": {
+        "value": "Dr. A. Mehta",
+        "status": "ocr_read",
+        "provenance": [
+          {
+            "source": "scan_06.pdf",
+            "page": 1
+          }
+        ],
+        "notes": "Prescription signed by 'Dr. K. Raman'; that is the prescription author, not the treating doctor."
+      },
+      "duplicate_invoice_pdfs": [
+        {
+          "detail": "scan_02.pdf and scan_03.pdf are duplicate candidates for the same bill: same hospital, GSTIN, bill number (SUN/2026/91722), bill date, patient, dates, line items, and total (35,950.00).",
+          "sources": [
+            "scan_02.pdf",
+            "scan_03.pdf"
+          ],
+          "single_bill_total": 35950.00
+        }
+      ],
+      "review_findings": {
+        "financial_discrepancies": [
+          {
+            "detail": "Line items sum to exactly 35950.00, matching the printed TOTAL 35,950.00 (pharmacy read as 8,700.00). No financial discrepancy in the reviewed values.",
+            "line_item_sum": 35950.00,
+            "printed_total": 35950.00
+          }
+        ],
+        "duplicate_document_candidates": [
+          {
+            "sources": [
+              "scan_02.pdf",
+              "scan_03.pdf"
+            ],
+            "detail": "Two FINAL BILL / INVOICE PDFs with identical bill number SUN/2026/91722 and identical content; duplicate candidates for one bill, not separate bills."
+          }
+        ],
+        "impossible_date_chronology": [],
+        "missing_extraction_candidates": [
+          {
+            "field": "hospital_name",
+            "detail": "Header present on three pages but not auto-extracted."
+          },
+          {
+            "field": "diagnosis",
+            "detail": "Present in discharge summary OCR but not auto-extracted."
+          }
+        ],
+        "conflicting_doctor_names": [
+          {
+            "detail": "Discharge summary treating doctor 'Dr. A. Mehta' vs prescription author 'Dr. K. Raman'. Recorded as distinct roles, not a treating-doctor conflict."
+          }
+        ],
+        "suspicious_ocr_values": [
+          {
+            "source": "scan_02.pdf",
+            "page": 1,
+            "detail": "Pharmacy printed as '8, 700.00' with an internal space; single consistent reading of 8700.00."
+          },
+          {
+            "source": "IMG_1302.jpg",
+            "page": 1,
+            "detail": "Patient name read as 'Calitha Bhatt' on the prescription."
+          },
+          {
+            "source": "scan_02.pdf",
+            "page": 1,
+            "detail": "Policy number read as 'sTH2400222' (lowercase leading 's')."
+          }
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM060",
+      "fields": {
+        "patient_name": {
+          "value": "Naveen Joshi",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_01.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Discharge summary and bill OCR render the surname as 'joshi' (lowercase); bill and insurance card show 'Naveen Joshi'. Same person; casing difference noted, not silently unified."
+        },
+        "hospital_name": {
+          "value": "Apollo Lite Clinic",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "Also on scan_04.pdf bill header and the prescription (OCR: 'Apalio Lite Clinic')."
+        },
+        "admission_date": {
+          "value": "2026-10-12",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "discharge_date": {
+          "value": "2026-10-13",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            },
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "diagnosis": {
+          "value": "Cataract (H25.9)",
+          "status": "ocr_read",
+          "provenance": [
+            {
+              "source": "scan_02.pdf",
+              "page": 1
+            }
+          ],
+          "notes": null
+        },
+        "total_billed": {
+          "value": 122200.00,
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR reads the total line as 'TOTAL 122, 200,00' (corrupted separators), consistent with 122,200.00. This matches the line-item sum of 122200.00 exactly. Value is OCR-only, not visually verified."
+        },
+        "invoice_number": {
+          "value": "APO /2026/60445",
+          "status": "ocr_ambiguous",
+          "provenance": [
+            {
+              "source": "scan_04.pdf",
+              "page": 1
+            }
+          ],
+          "notes": "OCR line is 'Bill No: ‘APO /2026/60445' with a leading quote and an internal space after 'APO'. Preserved as printed."
+        }
+      },
+      "bill_line_items": [
+        {
+          "amount": 9000.00,
+          "description": "Room rent",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 800.00,
+          "description": "Nursing charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 1200.00,
+          "description": "Doctor visit charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 45000.00,
+          "description": "Surgeon fees",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read",
+          "notes": "OCR line prefixed with a quote: ''Surgeon fees'."
+        },
+        {
+          "amount": 9000.00,
+          "description": "Anaesthetist fees",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "OCR shows '9,000. 00' (internal space)."
+        },
+        {
+          "amount": 18000.00,
+          "description": "OT charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "OCR shows '18, 000.00' (internal space)."
+        },
+        {
+          "amount": 25000.00,
+          "description": "Implants",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 4000.00,
+          "description": "Pharmacy",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 4100.00,
+          "description": "Diagnostics",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 3100.00,
+          "description": "Consumables",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_ambiguous",
+          "notes": "OCR shows '3, 100.00' (internal space); automated extraction missed this line."
+        },
+        {
+          "amount": 1200.00,
+          "description": "Admission kit",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 600.00,
+          "description": "Attendant charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        },
+        {
+          "amount": 1200.00,
+          "description": "Telephone charges",
+          "source": "scan_04.pdf",
+          "page": 1,
+          "status": "ocr_read"
+        }
+      ],
+      "treating_doctor": {
+        "value": "Dr. S. Kapoor",
+        "status": "ocr_read",
+        "provenance": [
+          {
+            "source": "scan_02.pdf",
+            "page": 1
+          }
+        ],
+        "notes": "Prescription signed 'Dr. A. Mehta' (OCR: 'Dra. Mehta'); prescription author is not the treating doctor."
+      },
+      "review_findings": {
+        "financial_discrepancies": [
+          {
+            "detail": "Line items sum to exactly 122200.00, consistent with the OCR total line 'TOTAL 122, 200,00' read as 122,200.00. The printed separators are corrupted, so the total keeps its OCR-only (ocr_ambiguous) status.",
+            "line_item_sum": 122200.00,
+            "printed_total_ocr": "TOTAL 122, 200,00"
+          }
+        ],
+        "duplicate_document_candidates": [],
+        "impossible_date_chronology": [],
+        "missing_extraction_candidates": [
+          {
+            "field": "total_billed",
+            "detail": "Automated extraction found no total because the OCR total line is corrupted."
+          },
+          {
+            "field": "bill_line_items",
+            "detail": "Consumables 3,100.00 was missed by automated extraction due to the internal space in '3, 100.00'."
+          }
+        ],
+        "conflicting_doctor_names": [
+          {
+            "detail": "Discharge summary treating doctor 'Dr. S. Kapoor' vs prescription author 'Dr. A. Mehta'. Distinct roles, not a treating-doctor conflict."
+          }
+        ],
+        "suspicious_ocr_values": [
+          {
+            "source": "scan_04.pdf",
+            "page": 1,
+            "detail": "Total line reads 'TOTAL 122, 200,00' with corrupted separators."
+          },
+          {
+            "source": "IMG_4122.jpg",
+            "page": 1,
+            "detail": "Prescription line 'Re Tab Paxtoprazole 40.7' produced a spurious 40.7 value; it is a drug strength (40 mg), not a bill amount, and is excluded from bill_line_items."
+          },
+          {
+            "source": "IMG_4122.jpg",
+            "page": 1,
+            "detail": "Prescription date read as '2026-40.42' (corrupted)."
+          },
+          {
+            "source": "scan_04.pdf",
+            "page": 1,
+            "detail": "Multiple amounts printed with internal spaces ('9,000. 00', '18, 000.00', '3, 100.00')."
+          },
+          {
+            "source": "IMG_4281.jpg",
+            "page": 1,
+            "detail": "Insurance card header garbled: 'STARR HEALTH LUT: YY Ve'."
+          }
+        ]
+      }
+    }
+  ]
+}
