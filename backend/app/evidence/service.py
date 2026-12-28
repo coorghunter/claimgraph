@@ -435,6 +435,7 @@ def _comparison_value(candidate: EvidenceCandidate) -> str:
         EvidenceField.DIAGNOSIS,
         EvidenceField.DOCTOR_NAME,
         EvidenceField.INVOICE_NUMBER,
+        EvidenceField.POLICY_NUMBER,
     }:
         return candidate.normalized_value
     return candidate.extracted_value

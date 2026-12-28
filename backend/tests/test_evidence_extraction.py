@@ -182,6 +182,97 @@ def test_conflicting_policy_numbers_are_preserved_with_provenance() -> None:
     assert EvidenceField.POLICY_NUMBER in result.conflicting_fields
 
 
+def test_extracts_policy_no_across_same_split_and_ocr_segmented_lines() -> None:
+    claim = ClaimProcessingResult(
+        claim_id="CLM001",
+        documents=[
+            DocumentProcessingResult(
+                filename="same-line.pdf",
+                pages=[
+                    PageProcessingResult(
+                        page_number=1,
+                        text="Policy No: STH2402257",
+                        extraction_method=ExtractionMethod.PDF_TEXT,
+                    )
+                ],
+            ),
+            DocumentProcessingResult(
+                filename="split-line.pdf",
+                pages=[
+                    PageProcessingResult(
+                        page_number=1,
+                        text="Policy No:\nSTH 2402257",
+                        extraction_method=ExtractionMethod.PDF_TEXT,
+                    )
+                ],
+            ),
+            DocumentProcessingResult(
+                filename="ocr-segmented.jpg",
+                pages=[
+                    PageProcessingResult(
+                        page_number=1,
+                        text="Policy\nNo:\nSTH\n2402257",
+                        extraction_method=ExtractionMethod.OCR,
+                    )
+                ],
+            ),
+        ],
+    )
+
+    result = EvidenceExtractor().extract(claim)
+
+    assert result.policy_numbers is not None
+    assert [
+        candidate.extracted_value for candidate in result.policy_numbers
+    ] == ["STH2402257", "STH2402257", "STH2402257"]
+    assert [
+        candidate.source_filename for candidate in result.policy_numbers
+    ] == ["same-line.pdf", "split-line.pdf", "ocr-segmented.jpg"]
+    assert EvidenceField.POLICY_NUMBER not in result.conflicting_fields
+
+
+def test_same_normalized_policy_number_across_documents_is_not_conflict() -> None:
+    claim = ClaimProcessingResult(
+        claim_id="CLM001",
+        documents=[
+            DocumentProcessingResult(
+                filename="first.pdf",
+                pages=[
+                    PageProcessingResult(
+                        page_number=1,
+                        text="Policy Number: POL-DOC-123",
+                        extraction_method=ExtractionMethod.PDF_TEXT,
+                    )
+                ],
+            ),
+            DocumentProcessingResult(
+                filename="second.pdf",
+                pages=[
+                    PageProcessingResult(
+                        page_number=1,
+                        text="Policy Number:   pol-doc-123   ",
+                        extraction_method=ExtractionMethod.PDF_TEXT,
+                    )
+                ],
+            ),
+        ],
+    )
+
+    result = EvidenceExtractor().extract(claim)
+
+    assert result.policy_numbers is not None
+    assert [
+        candidate.extracted_value for candidate in result.policy_numbers
+    ] == ["POL-DOC-123", "pol-doc-123"]
+    assert [
+        candidate.normalized_value for candidate in result.policy_numbers
+    ] == ["pol-doc-123", "pol-doc-123"]
+    assert [
+        candidate.source_filename for candidate in result.policy_numbers
+    ] == ["first.pdf", "second.pdf"]
+    assert EvidenceField.POLICY_NUMBER not in result.conflicting_fields
+
+
 def test_product_mention_without_policy_or_plan_context_is_ignored() -> None:
     result = EvidenceExtractor().extract(
         _claim("The patient previously used Starr Smart Health services.")

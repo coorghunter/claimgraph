@@ -250,6 +250,7 @@ def extract_policy_numbers(text: str) -> list[ScalarMatch]:
                     line_index,
                     cells,
                     cell_index,
+                    cell[label.end():],
                 )
                 if adjacent_value is None:
                     continue
@@ -306,6 +307,14 @@ def _policy_number_value(value: str) -> str | None:
     if match is None:
         return None
     candidate = match.group(0).rstrip("./-")
+    suffix = stripped[match.end():].strip()
+    suffix_match = _POLICY_NUMBER_PART.fullmatch(suffix)
+    if (
+        not any(character.isdigit() for character in candidate)
+        and suffix_match is not None
+        and suffix[0].isdigit()
+    ):
+        candidate += suffix_match.group(0).rstrip("./-")
     if (
         len(candidate) < 3
         or not any(character.isdigit() for character in candidate)
@@ -329,19 +338,15 @@ def _next_policy_label_value(
     if suffix is None:
         return None
     supporting_lines = [lines[line_index].strip(), suffix_line]
-    value = _policy_number_value(suffix.group(1))
-    if value is not None:
-        return value, supporting_lines
-
-    value_index = suffix_index + 1
-    while value_index < len(lines) and not lines[value_index].strip():
-        value_index += 1
-    if value_index >= len(lines):
+    value_result = _policy_number_from_lines(
+        lines,
+        suffix_index + 1,
+        suffix.group(1),
+    )
+    if value_result is None:
         return None
-    value = _policy_number_value(lines[value_index])
-    if value is None:
-        return None
-    supporting_lines.append(lines[value_index].strip())
+    value, value_lines = value_result
+    supporting_lines.extend(value_lines)
     return value, supporting_lines
 
 
@@ -350,12 +355,22 @@ def _next_policy_value(
     line_index: int,
     cells: list[str],
     cell_index: int,
+    initial_value: str,
 ) -> tuple[str, str] | None:
     if len(cells) > 1 and cell_index < len(cells):
         if line_index + 1 < len(lines):
             next_cells = _policy_table_cells(lines[line_index + 1])
             if cell_index < len(next_cells):
-                value = _policy_number_value(next_cells[cell_index])
+                value = _policy_number_value(
+                    " ".join(
+                        part
+                        for part in (
+                            initial_value.strip(),
+                            next_cells[cell_index].strip(),
+                        )
+                        if part
+                    )
+                )
                 if value is not None:
                     return value, next_cells[cell_index].strip()
 
@@ -368,21 +383,68 @@ def _next_policy_value(
     next_line = lines[next_index].strip()
     split_label = _POLICY_SPLIT_SUFFIX.match(next_line)
     if _POLICY_LABEL_ONLY.match(lines[line_index]) and split_label is not None:
+        initial_value = " ".join(
+            part
+            for part in (initial_value.strip(), split_label.group(1).strip())
+            if part
+        )
         next_index += 1
-        if split_label.group(1).strip():
-            value = _policy_number_value(split_label.group(1))
-            if value is not None:
-                return value, lines[next_index - 1]
         while next_index < len(lines) and not lines[next_index].strip():
             next_index += 1
         if next_index >= len(lines):
             return None
-        next_line = lines[next_index].strip()
 
-    value = _policy_number_value(next_line)
+    value_result = _policy_number_from_lines(
+        lines,
+        next_index,
+        initial_value,
+    )
+    if value_result is None:
+        return None
+    value, value_lines = value_result
+    return value, " ".join(value_lines) or initial_value.strip()
+
+
+def _policy_number_from_lines(
+    lines: list[str],
+    start_index: int,
+    initial_value: str = "",
+) -> tuple[str, list[str]] | None:
+    initial_value = initial_value.strip()
+    initial_number = _policy_number_value(initial_value)
+    if initial_number is not None:
+        return initial_number, []
+
+    first_index = start_index
+    while first_index < len(lines) and not lines[first_index].strip():
+        first_index += 1
+    if first_index >= len(lines):
+        return None
+
+    first_line = lines[first_index].strip()
+    first_value = _policy_number_value(
+        " ".join(part for part in (initial_value, first_line) if part)
+    )
+    if first_value is not None:
+        return first_value, [first_line]
+
+    second_index = first_index + 1
+    while second_index < len(lines) and not lines[second_index].strip():
+        second_index += 1
+    if second_index >= len(lines):
+        return None
+
+    second_line = lines[second_index].strip()
+    value = _policy_number_value(
+        " ".join(
+            part
+            for part in (initial_value, first_line, second_line)
+            if part
+        )
+    )
     if value is None:
         return None
-    return value, lines[next_index]
+    return value, [first_line, second_line]
 
 
 def extract_policy_products(text: str) -> list[ScalarMatch]:
