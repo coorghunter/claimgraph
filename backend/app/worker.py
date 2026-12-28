@@ -635,11 +635,18 @@ class ClaimProcessingWorker:
         )
         if progress is not None:
             progress("adjudication", 4, 5)
+        reasoning_product_name = _catalog_product_name(policy_context)
+        if reasoning_product_name is None and not document_product_conflict:
+            reasoning_product_name = (
+                policy_product_name(document_product)
+                if document_product is not None
+                else None
+            )
         policy_reasoning = tuple(
             self._policy_reasoning_service.reason(
                 question.question,
                 evidence,
-                product_name=_catalog_product_name(policy_context),
+                product_name=reasoning_product_name,
                 evidence_fields=question.evidence_fields,
                 product_conflict=policy_context.product_conflict,
             )

@@ -743,8 +743,14 @@ def _evidence_references(
     evidence_fields: tuple[EvidenceField, ...] | None = None,
 ) -> tuple[SupportingEvidence, ...]:
     source_items: list[EvidenceCandidate | BillLineItemEvidence] = []
-    for field_candidates in (
+    for identity_candidates in (
+        evidence.policy_numbers,
+        evidence.policy_products,
         evidence.patient_names,
+    ):
+        source_items.extend(identity_candidates or ())
+
+    for field_candidates in (
         evidence.hospital_names,
         evidence.admission_dates,
         evidence.discharge_dates,

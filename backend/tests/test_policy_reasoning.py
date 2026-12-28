@@ -139,6 +139,49 @@ def _evidence() -> EvidenceExtractionResult:
     )
 
 
+def _evidence_with_policy_identity() -> EvidenceExtractionResult:
+    policy_number = EvidenceCandidate(
+        field_name=EvidenceField.POLICY_NUMBER,
+        extracted_value="STH2402257",
+        normalized_value="STH2402257",
+        original_text="Policy Number: STH2402257",
+        supporting_text="Policy Number: STH2402257",
+        source_filename="policy_card.pdf",
+        page_number=2,
+        extraction_method=ExtractionMethod.OCR,
+        confidence=0.97,
+    )
+    policy_product = EvidenceCandidate(
+        field_name=EvidenceField.POLICY_PRODUCT,
+        extracted_value="Starr Senior Care",
+        normalized_value="Starr Senior Care",
+        original_text="Product: Starr Senior Care",
+        supporting_text="Product: Starr Senior Care",
+        source_filename="policy_card.pdf",
+        page_number=2,
+        extraction_method=ExtractionMethod.OCR,
+        confidence=0.94,
+    )
+    member_name = EvidenceCandidate(
+        field_name=EvidenceField.PATIENT_NAME,
+        extracted_value="Asha Rao",
+        normalized_value="Asha Rao",
+        original_text="Member Name: Asha Rao",
+        supporting_text="Member Name: Asha Rao",
+        source_filename="policy_card.pdf",
+        page_number=2,
+        extraction_method=ExtractionMethod.OCR,
+        confidence=0.93,
+    )
+    return _evidence().model_copy(
+        update={
+            "policy_numbers": [policy_number],
+            "policy_products": [policy_product],
+            "patient_names": [member_name],
+        }
+    )
+
+
 def _draft(
     *,
     clause_id: str = "1.1",
@@ -196,6 +239,63 @@ def test_valid_clause_citation_is_grounded_in_catalog_and_evidence() -> None:
     assert citation.supporting_evidence[0].source_filename == "discharge.pdf"
     assert citation.supporting_evidence[0].evidence_id == "E1"
     assert result.review_reasons == ()
+
+
+def test_policy_identity_evidence_reaches_provider_with_source_metadata() -> None:
+    provider = FakeReasoningProvider(_draft())
+
+    PolicyClauseReasoningService(provider).reason(
+        "Does Starr Senior Care require at least 24 consecutive hours "
+        "for hospitalization?",
+        _evidence_with_policy_identity(),
+        product_name="Starr Senior Care",
+    )
+
+    assert provider.prompt is not None
+    policy_number = next(
+        item
+        for item in provider.prompt.supporting_evidence
+        if item.field_name == EvidenceField.POLICY_NUMBER.value
+    )
+    assert policy_number.value == "STH2402257"
+    assert policy_number.source_filename == "policy_card.pdf"
+    assert policy_number.source_page == 2
+    assert policy_number.quotation == "Policy Number: STH2402257"
+    assert policy_number.extraction_method == ExtractionMethod.OCR.value
+    assert policy_number.confidence == 0.97
+    assert {
+        item.field_name for item in provider.prompt.supporting_evidence
+    } >= {
+        EvidenceField.POLICY_NUMBER.value,
+        EvidenceField.POLICY_PRODUCT.value,
+        EvidenceField.PATIENT_NAME.value,
+    }
+
+
+def test_policy_identity_evidence_bypasses_evidence_field_filter() -> None:
+    provider = FakeReasoningProvider(_draft())
+
+    PolicyClauseReasoningService(provider).reason(
+        "Does Starr Senior Care require at least 24 consecutive hours "
+        "for hospitalization?",
+        _evidence_with_policy_identity(),
+        product_name="Starr Senior Care",
+        evidence_fields=(EvidenceField.DIAGNOSIS,),
+    )
+
+    assert provider.prompt is not None
+    prompt_fields = {
+        item.field_name for item in provider.prompt.supporting_evidence
+    }
+    assert prompt_fields == {
+        EvidenceField.POLICY_NUMBER.value,
+        EvidenceField.POLICY_PRODUCT.value,
+        EvidenceField.PATIENT_NAME.value,
+    }
+    assert any(
+        item.value == "STH2402257"
+        for item in provider.prompt.supporting_evidence
+    )
 
 
 @pytest.mark.parametrize(

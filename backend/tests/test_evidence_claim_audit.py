@@ -1,3 +1,4 @@
+from decimal import Decimal
 import subprocess
 import sys
 from pathlib import Path
@@ -9,11 +10,15 @@ from app.document_processing import (
     ClaimProcessingResult,
     DocumentProcessingResult,
     ExtractionMethod,
+    PageDocumentType,
     PageProcessingResult,
 )
 from app.evidence import EvidenceExtractor, EvidenceField
+from app.evidence.models import BillLineItemEvidence, EvidenceCandidate
 from scripts import evidence_claim_audit
 from scripts.evidence_claim_audit import (
+    SUPPORTED_FIELDS,
+    _field_candidates,
     _safe_display_value,
     aggregate_reports,
     audit_claims,
@@ -41,6 +46,8 @@ def _processing_result(claim_id: str = "CLM001") -> ClaimProcessingResult:
                         "Diagnosis: Dengue fever\n"
                         "Total Billed: ₹ 10,000",
                         extraction_method=ExtractionMethod.PDF_TEXT,
+                        document_type=PageDocumentType.BILL,
+                        classification_confidence=0.95,
                     )
                 ],
             )
@@ -58,7 +65,7 @@ def test_summarize_claim_reports_metadata_only() -> None:
     assert report.documents == 1
     assert report.pages_processed == 1
     assert report.fields_with_candidates == 5
-    assert report.missing_fields == 4
+    assert report.missing_fields == 10
     assert report.conflicting_fields == 0
     assert report.bill_line_items == 0
     assert report.total_billed_found is True
@@ -85,6 +92,77 @@ def test_aggregate_reports_field_coverage_and_counts() -> None:
     assert aggregate.claims_with_diagnosis == 1
     assert aggregate.claims_with_total_billed == 1
     assert aggregate.processing_failures == 1
+
+
+def test_field_candidates_maps_all_supported_fields() -> None:
+    processing = ClaimProcessingResult(claim_id="CLM001", documents=[])
+    evidence = EvidenceExtractor().extract(processing)
+    candidate_attributes = {
+        EvidenceField.PATIENT_NAME: "patient_names",
+        EvidenceField.PATIENT_AGE: "patient_ages",
+        EvidenceField.HOSPITAL_NAME: "hospital_names",
+        EvidenceField.ADMISSION_DATE: "admission_dates",
+        EvidenceField.DISCHARGE_DATE: "discharge_dates",
+        EvidenceField.DIAGNOSIS: "diagnoses",
+        EvidenceField.DOCTOR_NAME: "doctor_names",
+        EvidenceField.BILL_LINE_ITEMS: "bill_line_items",
+        EvidenceField.TOTAL_BILLED: "total_billed",
+        EvidenceField.BILL_SUBTOTAL: "bill_subtotals",
+        EvidenceField.BILL_DISCOUNT: "bill_discounts",
+        EvidenceField.BILL_TAX: "bill_taxes",
+        EvidenceField.BILL_ADVANCE: "bill_advances",
+        EvidenceField.INVOICE_NUMBER: "invoice_numbers",
+        EvidenceField.POLICY_NUMBER: "policy_numbers",
+    }
+    updates = {}
+    for field, attribute in candidate_attributes.items():
+        if field is EvidenceField.BILL_LINE_ITEMS:
+            updates[attribute] = [
+                BillLineItemEvidence(
+                    description="Test charge",
+                    amount=Decimal("1"),
+                    original_text="Test charge 1",
+                    supporting_text="Test charge 1",
+                    source_filename="claim.pdf",
+                    page_number=1,
+                    extraction_method=ExtractionMethod.PDF_TEXT,
+                )
+            ]
+        else:
+            updates[attribute] = [
+                EvidenceCandidate(
+                    field_name=field,
+                    extracted_value=field.value,
+                    normalized_value=field.value,
+                    original_text=field.value,
+                    supporting_text=field.value,
+                    source_filename="claim.pdf",
+                    page_number=1,
+                    extraction_method=ExtractionMethod.PDF_TEXT,
+                )
+            ]
+    evidence = evidence.model_copy(update=updates)
+
+    candidates = _field_candidates(evidence)
+
+    assert set(SUPPORTED_FIELDS) == set(candidates)
+    assert EvidenceField.POLICY_PRODUCT not in SUPPORTED_FIELDS
+    for field, attribute in candidate_attributes.items():
+        assert candidates[field] == getattr(evidence, attribute)
+    assert all(isinstance(items, list) for items in candidates.values())
+
+
+def test_empty_supported_fields_have_zero_coverage_after_aggregation() -> None:
+    processing = ClaimProcessingResult(claim_id="CLM001", documents=[])
+    evidence = EvidenceExtractor().extract(processing)
+    report = summarize_claim(processing, evidence)
+
+    aggregate = aggregate_reports([report], processing_failures=0)
+
+    assert set(report.field_coverage) == set(SUPPORTED_FIELDS)
+    assert set(aggregate.field_coverage) == set(SUPPORTED_FIELDS)
+    assert all(not covered for covered in report.field_coverage.values())
+    assert all(count == 0 for count in aggregate.field_coverage.values())
 
 
 def test_audit_claims_continues_after_individual_failure() -> None:
@@ -281,7 +359,7 @@ def test_cli_show_candidates_withholds_unrelated_text(
 
 
 @pytest.mark.parametrize("target", ["CLM001", "--all"])
-def test_cli_default_output_is_unchanged(
+def test_cli_default_output_includes_all_supported_field_coverage(
     target: str,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -290,7 +368,7 @@ def test_cli_default_output_is_unchanged(
 
     assert capsys.readouterr().out.splitlines() == [
         "claim=CLM001 documents=1 pages_processed=1 fields_with_candidates=2 "
-        "missing_fields=7 conflicting_fields=1 bill_line_items=1 "
+        "missing_fields=13 conflicting_fields=1 bill_line_items=1 "
         "total_billed_found=no financial_discrepancies=0 extraction_errors=0",
         "claims_processed=1 claims_with_patient_name=1 "
         "claims_with_admission_date=0 claims_with_discharge_date=0 "
@@ -298,6 +376,7 @@ def test_cli_default_output_is_unchanged(
         "claims_with_conflicts=1 claims_with_financial_discrepancies=0 "
         "processing_failures=0",
         "field_coverage.patient_name=1",
+        "field_coverage.patient_age=0",
         "field_coverage.hospital_name=0",
         "field_coverage.admission_date=0",
         "field_coverage.discharge_date=0",
@@ -305,7 +384,12 @@ def test_cli_default_output_is_unchanged(
         "field_coverage.doctor_name=0",
         "field_coverage.bill_line_items=1",
         "field_coverage.total_billed=0",
+        "field_coverage.bill_subtotal=0",
+        "field_coverage.bill_discount=0",
+        "field_coverage.bill_tax=0",
+        "field_coverage.bill_advance=0",
         "field_coverage.invoice_number=0",
+        "field_coverage.policy_number=0",
     ]
 
 

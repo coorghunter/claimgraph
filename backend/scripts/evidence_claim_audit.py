@@ -180,6 +180,7 @@ def _field_candidates(
 ) -> dict[EvidenceField, list[Any]]:
     return {
         EvidenceField.PATIENT_NAME: evidence.patient_names or [],
+        EvidenceField.PATIENT_AGE: evidence.patient_ages or [],
         EvidenceField.HOSPITAL_NAME: evidence.hospital_names or [],
         EvidenceField.ADMISSION_DATE: evidence.admission_dates or [],
         EvidenceField.DISCHARGE_DATE: evidence.discharge_dates or [],
@@ -187,7 +188,12 @@ def _field_candidates(
         EvidenceField.DOCTOR_NAME: evidence.doctor_names or [],
         EvidenceField.BILL_LINE_ITEMS: evidence.bill_line_items or [],
         EvidenceField.TOTAL_BILLED: evidence.total_billed or [],
+        EvidenceField.BILL_SUBTOTAL: evidence.bill_subtotals or [],
+        EvidenceField.BILL_DISCOUNT: evidence.bill_discounts or [],
+        EvidenceField.BILL_TAX: evidence.bill_taxes or [],
+        EvidenceField.BILL_ADVANCE: evidence.bill_advances or [],
         EvidenceField.INVOICE_NUMBER: evidence.invoice_numbers or [],
+        EvidenceField.POLICY_NUMBER: evidence.policy_numbers or [],
     }
 
 

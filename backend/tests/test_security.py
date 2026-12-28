@@ -1,3 +1,5 @@
+import os
+
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 import pytest
@@ -11,6 +13,13 @@ from app.persistence import create_test_schema
 
 _SIGNING_SECRET = "claimgraph-signing-key-7f6a3d8e1c4b9a2d"
 _ADMIN_PASSWORD = "Local-Admin-Passphrase-90!"
+
+
+@pytest.fixture(autouse=True)
+def clear_claimgraph_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in tuple(os.environ):
+        if name.startswith("CLAIMGRAPH_"):
+            monkeypatch.delenv(name)
 
 
 def _production_settings(**overrides: object) -> Settings:

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 import time
 import xml.etree.ElementTree as ET
 from datetime import date
@@ -785,7 +786,10 @@ def test_worker_stores_validated_policy_reasoning_without_changing_adjudication(
     assert result.adjudication.decision is Decision.REVIEW
     assert result.adjudication.payable_amount is None
     assert provider.prompts
-    assert provider.prompts[0].supporting_evidence[0].field_name == "diagnosis"
+    assert any(
+        item.field_name == EvidenceField.DIAGNOSIS.value
+        for item in provider.prompts[0].supporting_evidence
+    )
     assert "Do not calculate payable amounts" in (
         provider.prompts[0].instructions
     )
@@ -796,13 +800,9 @@ def test_worker_stores_validated_policy_reasoning_without_changing_adjudication(
     assert citation.clause_id == provider.prompts[0].clauses[0].clause_id
     assert citation.quotation == provider.prompts[0].clauses[0].source_wording
     assert citation.supporting_evidence[0].claim_id == "CLM001"
-    assert any(
-        reasoning.status is PolicyReasoningStatus.NEEDS_REVIEW
-        for reasoning in result.policy_reasoning[1:]
-    )
 
 
-def test_worker_does_not_use_document_product_when_core_is_unavailable(
+def test_worker_uses_document_product_for_reasoning_when_core_is_unavailable(
     tmp_path: Path,
 ) -> None:
     _write_dataset(
@@ -829,14 +829,20 @@ def test_worker_does_not_use_document_product_when_core_is_unavailable(
     policy_context = result.adjudication.policy_context
     assert policy_context.context is None
     assert "policy_product" in policy_context.unavailable_fields
+    assert not policy_context.product_conflict
+    assert result.adjudication.decision is Decision.REVIEW
     assert result.evidence.policy_products is not None
     product_evidence = result.evidence.policy_products[0]
     assert product_evidence.source_filename == "bill.pdf"
     assert product_evidence.page_number == 1
     assert product_evidence.extraction_method is ExtractionMethod.PDF_TEXT
-    assert not provider.prompts
+    assert provider.prompts
     assert all(
-        reasoning.status is PolicyReasoningStatus.NEEDS_REVIEW
+        prompt.product_name == "Starr Smart Health"
+        for prompt in provider.prompts
+    )
+    assert any(
+        reasoning.status is PolicyReasoningStatus.ANSWERED
         for reasoning in result.policy_reasoning
     )
 
@@ -910,6 +916,7 @@ def test_worker_keeps_ambiguous_document_product_in_review(
     assert result.evidence.policy_products is not None
     assert len(result.evidence.policy_products) == 2
     assert EvidenceField.POLICY_PRODUCT in result.evidence.conflicting_fields
+    assert result.adjudication.policy_context.context is None
     assert result.policy_reasoning
     assert all(
         reasoning.status is PolicyReasoningStatus.NEEDS_REVIEW
@@ -1015,7 +1022,8 @@ def test_worker_marks_document_processing_failure_failed(
     )
     queued = job_service.submit(_request())
 
-    worker.process_queued_job(queued.job_id)
+    with caplog.at_level(logging.ERROR, logger="app.worker"):
+        worker.process_queued_job(queued.job_id)
 
     failed = job_service.get(queued.job_id)
     assert failed is not None

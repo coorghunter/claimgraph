@@ -1,6 +1,7 @@
 from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal
+import os
 from types import SimpleNamespace
 import time
 from uuid import uuid4
@@ -67,13 +68,24 @@ from app.starr_soap import CoreDecision
 
 
 _API_TEST_PASSWORD = "ClaimGraph-Test-Account-2026!"
+_TEST_RUN_ID = uuid4().hex
+
+
+def _test_username(prefix: str) -> str:
+    return f"{prefix}-{_TEST_RUN_ID}"
 
 
 def _authenticated_client(
     app: FastAPI,
     *,
-    username: str = "test-admin",
-    password: str = _API_TEST_PASSWORD,
+    username: str = os.getenv(
+        "CLAIMGRAPH_TEST_ADMIN_USERNAME",
+        "test-admin",
+    ),
+    password: str = os.getenv(
+        "CLAIMGRAPH_TEST_ADMIN_PASSWORD",
+        _API_TEST_PASSWORD,
+    ),
     raise_server_exceptions: bool = True,
 ) -> TestClient:
     client = TestClient(
@@ -84,16 +96,49 @@ def _authenticated_client(
         "/api/auth/bootstrap-admin",
         json={"username": username, "password": password},
     )
-    assert bootstrap.status_code == 201
+    if bootstrap.status_code == 409:
+        login_username = os.getenv("CLAIMGRAPH_TEST_ADMIN_USERNAME")
+        login_password = os.getenv("CLAIMGRAPH_TEST_ADMIN_PASSWORD")
+        assert login_username and login_password, (
+            "CLAIMGRAPH_TEST_ADMIN_USERNAME and "
+            "CLAIMGRAPH_TEST_ADMIN_PASSWORD must be set when the test "
+            "Admin account already exists"
+        )
+    else:
+        assert bootstrap.status_code == 201
+        login_username = username
+        login_password = password
+
     login = client.post(
         "/api/auth/login",
-        json={"username": username, "password": password},
+        json={"username": login_username, "password": login_password},
     )
     assert login.status_code == 200
     client.headers.update(
         {"Authorization": f"Bearer {login.json()['access_token']}"}
     )
     return client
+
+
+def test_authenticated_client_reuses_existing_admin_from_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = create_app(Settings(_env_file=None, database_url=None))
+    password = uuid4().hex
+    username = _test_username("test-admin")
+    bootstrap_client = TestClient(app)
+    bootstrap = bootstrap_client.post(
+        "/api/auth/bootstrap-admin",
+        json={"username": username, "password": password},
+    )
+    assert bootstrap.status_code == 201
+    monkeypatch.setenv("CLAIMGRAPH_TEST_ADMIN_USERNAME", username)
+    monkeypatch.setenv("CLAIMGRAPH_TEST_ADMIN_PASSWORD", password)
+
+    client = _authenticated_client(app, username=username)
+
+    assert client.headers["Authorization"].startswith("Bearer ")
+    assert client.get("/api/admin/audit-events").status_code == 200
 
 
 def _login_client(
@@ -138,15 +183,16 @@ def test_policy_catalog_is_read_only_source_grounded_and_authenticated() -> None
     assert anonymous.get("/api/policies").status_code == 401
 
     admin = _authenticated_client(app)
+    officer_username = _test_username("policy-browser.officer")
     officer_created = admin.post(
         "/api/admin/users",
         json={
-            "username": "policy-browser.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
     )
-    officer = _login_client(app, "policy-browser.officer")
+    officer = _login_client(app, officer_username)
 
     for client in (admin, officer):
         response = client.get("/api/policies")
@@ -308,15 +354,16 @@ def test_authenticated_multi_document_upload_queues_and_persists_page_results(
     assert preview.content.startswith(b"%PDF-")
     assert unknown_document.status_code == 404
 
+    officer_username = _test_username("preview-unassigned")
     created_officer = client.post(
         "/api/admin/users",
         json={
-            "username": "preview-unassigned",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
     )
-    officer = _login_client(app, "preview-unassigned")
+    officer = _login_client(app, officer_username)
     assert created_officer.status_code == 201
     assert officer.get(
         f"/api/eval/claims/{job_id}/documents/hospital-bill.pdf"
@@ -372,10 +419,11 @@ def test_upload_obeys_claim_assignment_access(
         )
     )
     admin = _authenticated_client(app)
+    officer_username = _test_username("upload.officer")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "upload.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -385,7 +433,7 @@ def test_upload_obeys_claim_assignment_access(
         f"/api/admin/users/{officer_id}/claim-access",
         json={"claim_id": "CLM-UPLOAD-A"},
     )
-    officer = _login_client(app, "upload.officer")
+    officer = _login_client(app, officer_username)
 
     async def leave_queued(job_id: str) -> None:
         return None
@@ -765,8 +813,8 @@ def test_submit_claim_returns_accepted_and_status_url(
         "status": "queued",
         "processing_error": None,
         "attempt_count": 0,
-        "progress_stage": "queued",
-        "progress_completed": 0,
+        "progress_stage": "documents",
+        "progress_completed": 1,
         "progress_total": 5,
     }
 
@@ -1325,9 +1373,7 @@ def test_get_claim_review_packet_includes_existing_review_material() -> None:
     assert citation["source_page"] == 1
     assert citation["quotation"] in citation["policy_fact"]
     assert citation["model_interpretation"]
-    assert citation["supporting_evidence"][0]["source_filename"] == (
-        "discharge.pdf"
-    )
+    assert citation["supporting_evidence"][0]["source_filename"] == "bill.pdf"
 
 
 def test_submit_officer_decision_and_retrieve_audit_history() -> None:
@@ -1393,15 +1439,16 @@ def test_global_audit_endpoint_filters_changes_and_requires_admin() -> None:
     assert anonymous.get("/api/admin/audit-events").status_code == 401
 
     admin = _authenticated_client(app)
+    officer_username = _test_username("global-audit.officer")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "global-audit.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
     )
-    officer = _login_client(app, "global-audit.officer")
+    officer = _login_client(app, officer_username)
     assert created.status_code == 201
     assert officer.get("/api/admin/audit-events").status_code == 403
 
@@ -1457,16 +1504,34 @@ def test_authorized_officer_decision_is_queued_for_core_worker(
     job, evidence = _ready_review_job(app)
     queued: list[tuple[object, object]] = []
     background_ids: list[str] = []
+    submission: DecisionSubmission | None = None
 
     class DecisionQueue:
-        def prepare(self, packet, audit_record):
+        def prepare(
+            self,
+            packet,
+            audit_record,
+        ) -> DecisionSubmission:
+            nonlocal submission
             queued.append((packet, audit_record))
-            return SimpleNamespace(
+            submission = DecisionSubmission(
+                submission_id=str(uuid4()),
+                audit_record_id=audit_record.record_id,
+                request_id=uuid4(),
+                claim_id=packet.claim_id,
+                decision=CoreDecision(audit_record.decision.value.upper()),
+                payable_amount=packet.adjudication.payable_amount,
+                remarks=audit_record.reason or "",
                 status="queued",
-                submission_id="submission-1",
+                reconciliation_required=False,
+                attempts=0,
             )
+            return submission
 
-        def persist(self, delivery):
+        def persist(
+            self,
+            delivery: DecisionSubmission,
+        ) -> DecisionSubmission:
             return delivery
 
     async def process_submission(submission_id: str) -> None:
@@ -1489,7 +1554,8 @@ def test_authorized_officer_decision_is_queued_for_core_worker(
     assert response.status_code == 201
     assert len(queued) == 1
     assert queued[0][1].reviewer_id == "test-admin"
-    assert background_ids == ["submission-1"]
+    assert submission is not None
+    assert background_ids == [submission.submission_id]
 
 
 def test_officer_decision_validates_claim_reviewer_decision_and_override_reason() -> None:
@@ -1627,16 +1693,17 @@ def test_claim_and_admin_endpoints_require_authentication_and_role() -> None:
     ).status_code == 401
 
     admin = _authenticated_client(app)
+    officer_username = _test_username("officer.one")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "officer.one",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
     )
     assert created.status_code == 201
-    officer = _login_client(app, "officer.one")
+    officer = _login_client(app, officer_username)
 
     assert officer.get("/api/admin/users").status_code == 403
     assert admin.get("/api/admin/users").status_code == 200
@@ -1645,16 +1712,17 @@ def test_claim_and_admin_endpoints_require_authentication_and_role() -> None:
 def test_admin_manages_roles_claim_access_and_account_revocation() -> None:
     app = create_app()
     admin = _authenticated_client(app)
+    officer_username = _test_username("managed.officer")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "managed.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
     )
     officer_id = created.json()["user_id"]
-    officer = _login_client(app, "managed.officer")
+    officer = _login_client(app, officer_username)
     assert created.status_code == 201
     assert "password_hash" not in created.json()
     assert _API_TEST_PASSWORD not in created.text
@@ -1692,7 +1760,7 @@ def test_admin_manages_roles_claim_access_and_account_revocation() -> None:
     )
     refreshed_officer = _login_client(
         app,
-        "managed.officer",
+        officer_username,
         password=new_password,
     )
     assert granted.status_code == 204
@@ -1718,10 +1786,11 @@ def test_claim_officer_cannot_access_unassigned_claims(
 ) -> None:
     app = create_app()
     admin = _authenticated_client(app)
+    officer_username = _test_username("assigned.officer")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "assigned.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -1732,7 +1801,7 @@ def test_claim_officer_cannot_access_unassigned_claims(
         json={"claim_id": "CLM001"},
     )
     assert grant.status_code == 204
-    officer = _login_client(app, "assigned.officer")
+    officer = _login_client(app, officer_username)
 
     assigned_job = _queued_api_job(app)
     unassigned_job = app.state.job_service.submit(
@@ -1833,10 +1902,11 @@ def test_claims_queue_enforces_access_and_supports_filters_and_pagination() -> N
     assert anonymous.get("/api/claims").status_code == 401
 
     admin = _authenticated_client(app)
+    officer_username = _test_username("queue-officer")
     officer = admin.post(
         "/api/admin/users",
         json={
-            "username": "queue-officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -1848,7 +1918,7 @@ def test_claims_queue_enforces_access_and_supports_filters_and_pagination() -> N
         )
         assert assignment.status_code == 204
 
-    officer_client = _login_client(app, "queue-officer")
+    officer_client = _login_client(app, officer_username)
     response = officer_client.get("/api/claims?page=1&page_size=1")
     assert response.status_code == 200
     page_one = response.json()
@@ -1879,7 +1949,7 @@ def test_claims_queue_enforces_access_and_supports_filters_and_pagination() -> N
         "policy_number": "POL-Q-001",
         "admission_date": "2026-04-12",
         "status": "ready",
-        "assigned_officers": ["queue-officer"],
+        "assigned_officers": [officer_username],
     }
 
     admin_items = admin.get("/api/claims?page_size=10").json()
@@ -1917,10 +1987,11 @@ def test_review_queue_reports_review_status_and_enforces_claim_access() -> None:
         status=JobState.READY,
     )
 
+    officer_username = _test_username("review-queue.officer")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "review-queue.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -1931,7 +2002,7 @@ def test_review_queue_reports_review_status_and_enforces_claim_access() -> None:
             f"/api/admin/users/{officer_id}/claim-access",
             json={"claim_id": claim_id},
         ).status_code == 204
-    officer = _login_client(app, "review-queue.officer")
+    officer = _login_client(app, officer_username)
 
     assert TestClient(app).get("/api/reviews").status_code == 401
     assert officer.get("/api/reviews").json()["total"] == 2
@@ -1950,7 +2021,7 @@ def test_review_queue_reports_review_status_and_enforces_claim_access() -> None:
     assert awaiting["items"][0]["patient_name"] == "Riya Sharma"
     assert awaiting["items"][0]["hospital_name"] == "City Hospital"
     assert awaiting["items"][0]["assigned_officers"] == [
-        "review-queue.officer"
+        officer_username
     ]
     assert awaiting["items"][0]["submitted_at"]
 
@@ -1997,10 +2068,11 @@ def test_analytics_uses_persisted_claims_and_respects_access_filters() -> None:
     assert anonymous.get("/api/analytics").status_code == 401
 
     admin = _authenticated_client(app)
+    officer_username = _test_username("analytics.officer")
     officer_created = admin.post(
         "/api/admin/users",
         json={
-            "username": "analytics.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -2010,7 +2082,7 @@ def test_analytics_uses_persisted_claims_and_respects_access_filters() -> None:
         f"/api/admin/users/{officer_id}/claim-access",
         json={"claim_id": "CLM-ANALYTICS-READY"},
     ).status_code == 204
-    officer = _login_client(app, "analytics.officer")
+    officer = _login_client(app, officer_username)
 
     scoped = officer.get("/api/analytics?product=family_floater")
     assert scoped.status_code == 200
@@ -2067,10 +2139,11 @@ def test_core_submission_status_api_enforces_claim_access_and_sanitizes_errors(
 ) -> None:
     app = create_app(Settings(_env_file=None, database_url=None))
     admin = _authenticated_client(app)
+    officer_username = _test_username("core-status.officer")
     created = admin.post(
         "/api/admin/users",
         json={
-            "username": "core-status.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -2081,7 +2154,7 @@ def test_core_submission_status_api_enforces_claim_access_and_sanitizes_errors(
         json={"claim_id": "CLM-CORE-STATUS"},
     )
     assert assigned.status_code == 204
-    officer = _login_client(app, "core-status.officer")
+    officer = _login_client(app, officer_username)
 
     store = InMemoryDecisionSubmissionStore()
     app.state.core_decision_submission_service = (
@@ -2168,10 +2241,11 @@ def test_core_submission_status_api_enforces_claim_access_and_sanitizes_errors(
 def test_review_audit_identity_comes_from_authenticated_account() -> None:
     app = create_app()
     admin = _authenticated_client(app)
+    officer_username = _test_username("audit.officer")
     officer_response = admin.post(
         "/api/admin/users",
         json={
-            "username": "audit.officer",
+            "username": officer_username,
             "password": _API_TEST_PASSWORD,
             "role": UserRole.CLAIMS_OFFICER.value,
         },
@@ -2182,7 +2256,7 @@ def test_review_audit_identity_comes_from_authenticated_account() -> None:
         f"/api/admin/users/{officer_id}/claim-access",
         json={"claim_id": evidence.claim_id},
     )
-    officer = _login_client(app, "audit.officer")
+    officer = _login_client(app, officer_username)
     review_url = f"/api/eval/claims/{job.job_id}/review"
 
     forged_identity = officer.post(
@@ -2204,6 +2278,6 @@ def test_review_audit_identity_comes_from_authenticated_account() -> None:
 
     assert forged_identity.status_code == 422
     assert decision.status_code == 201
-    assert decision.json()["reviewer_id"] == "audit.officer"
+    assert decision.json()["reviewer_id"] == officer_username
     assert history.status_code == 200
-    assert history.json()[0]["reviewer_id"] == "audit.officer"
+    assert history.json()[0]["reviewer_id"] == officer_username
