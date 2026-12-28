@@ -1,13 +1,19 @@
+from __future__ import annotations
+
 import re
 from datetime import datetime
 from decimal import Decimal
-from typing import Callable
+from statistics import median
+from typing import TYPE_CHECKING, Callable
 
 from app.policy_products import (
     extract_policy_product_mentions,
     policy_product_name,
 )
 from app.evidence.models import EvidenceField
+
+if TYPE_CHECKING:
+    from app.document_processing.models import OCRTextLine
 
 ScalarMatch = tuple[str, str, str]
 LineItemMatch = tuple[str, Decimal, str]
@@ -215,7 +221,10 @@ def extract_invoice_numbers(text: str) -> list[ScalarMatch]:
     return cleaned
 
 
-def extract_policy_numbers(text: str) -> list[ScalarMatch]:
+def extract_policy_numbers(
+    text: str,
+    layout: list[OCRTextLine] | None = None,
+) -> list[ScalarMatch]:
     lines = text.splitlines()
     matches: list[ScalarMatch] = []
     seen: set[str] = set()
@@ -267,7 +276,370 @@ def extract_policy_numbers(text: str) -> list[ScalarMatch]:
                     " ".join(" ".join(supporting_lines).split()),
                 )
             )
+    if layout:
+        has_layout_policy_label, layout_matches = (
+            _extract_policy_numbers_from_layout(layout)
+        )
+        if has_layout_policy_label:
+            return layout_matches
     return matches
+
+
+def _extract_policy_numbers_from_layout(
+    layout: list[OCRTextLine],
+) -> tuple[bool, list[ScalarMatch]]:
+    lines = [
+        (index, line)
+        for index, line in enumerate(layout)
+        if line.text.strip()
+    ]
+    if not lines:
+        return False, []
+    heights = [
+        max(1.0, line.y1 - line.y0)
+        for _, line in lines
+        if line.y1 > line.y0
+    ]
+    typical_height = median(heights) if heights else 1.0
+    policy_labels: list[
+        tuple[str, tuple[float, float, float, float], str]
+    ] = []
+    other_labels: list[
+        tuple[int, tuple[float, float, float, float]]
+    ] = []
+    label_indices: set[int] = set()
+    policy_component_indices: set[int] = set()
+
+    for index, line in lines:
+        text_value = line.text.strip()
+        label = _POLICY_NUMBER_LABEL.match(text_value)
+        if label is not None:
+            policy_labels.append(
+                (
+                    text_value,
+                    _line_box(line),
+                    text_value[label.end():].strip(),
+                )
+            )
+            label_indices.add(index)
+            policy_component_indices.add(index)
+            continue
+        if not _POLICY_LABEL_ONLY.fullmatch(text_value):
+            if _is_non_policy_layout_label(text_value):
+                other_labels.append((index, _line_box(line)))
+                label_indices.add(index)
+            continue
+
+        suffix_options: list[
+            tuple[float, int, OCRTextLine, re.Match[str]]
+        ] = []
+        for suffix_index, suffix_line in lines:
+            if suffix_index == index:
+                continue
+            suffix = _POLICY_SPLIT_SUFFIX.match(suffix_line.text.strip())
+            if suffix is None:
+                continue
+            distance = _layout_distance(
+                _line_box(line),
+                _line_box(suffix_line),
+                typical_height,
+            )
+            if distance is not None:
+                suffix_options.append(
+                    (distance, suffix_index, suffix_line, suffix)
+                )
+        if not suffix_options:
+            policy_labels.append(
+                (text_value, _line_box(line), "")
+            )
+            label_indices.add(index)
+            policy_component_indices.add(index)
+            continue
+        _, suffix_index, suffix_line, suffix = min(
+            suffix_options,
+            key=lambda item: item[0],
+        )
+        policy_labels.append(
+            (
+                " ".join((text_value, suffix_line.text.strip())),
+                _union_boxes(_line_box(line), _line_box(suffix_line)),
+                suffix.group(1).strip(),
+            )
+        )
+        label_indices.update((index, suffix_index))
+        policy_component_indices.update((index, suffix_index))
+
+    if not policy_labels:
+        return False, []
+    policy_labels.sort(key=lambda item: (item[1][1], item[1][0]))
+
+    other_labels = [
+        (index, box)
+        for index, box in other_labels
+        if index not in policy_component_indices
+    ]
+    field_labels = [
+        (box, True, label_index)
+        for label_index, (_, box, _) in enumerate(policy_labels)
+    ]
+    field_labels.extend(
+        (box, False, -1) for _, box in other_labels
+    )
+
+    direct_matches: dict[int, ScalarMatch] = {}
+    unresolved_labels: set[int] = set()
+    for label_index, (support, _, inline_value) in enumerate(policy_labels):
+        value = _policy_number_value(inline_value)
+        if value is None:
+            unresolved_labels.add(label_index)
+            continue
+        direct_matches[label_index] = (value, value, support)
+
+    value_candidates: list[
+        tuple[str, str, tuple[float, float, float, float]]
+    ] = []
+    usable_lines = [
+        (index, line)
+        for index, line in lines
+        if index not in label_indices
+        and not _is_non_policy_layout_label(line.text.strip())
+    ]
+    split_value_indices: set[int] = set()
+    for prefix_index, prefix_line in usable_lines:
+        prefix = prefix_line.text.strip()
+        if re.fullmatch(r"[A-Za-z]{2,}", prefix) is None:
+            continue
+        for number_index, number_line in usable_lines:
+            if number_index == prefix_index:
+                continue
+            number_text = number_line.text.strip()
+            if re.match(r"^\d", number_text) is None:
+                continue
+            distance = _layout_distance(
+                _line_box(prefix_line),
+                _line_box(number_line),
+                typical_height,
+            )
+            if distance is None or distance > 4.0:
+                continue
+            value = _policy_number_value(f"{prefix} {number_text}")
+            if value is None:
+                continue
+            value_candidates.append(
+                (
+                    value,
+                    f"{prefix} {number_text}",
+                    _union_boxes(
+                        _line_box(prefix_line),
+                        _line_box(number_line),
+                    ),
+                )
+            )
+            split_value_indices.update((prefix_index, number_index))
+
+    for index, line in usable_lines:
+        if index in split_value_indices:
+            continue
+        value = _policy_number_value(line.text.strip())
+        if value is not None:
+            value_candidates.append(
+                (value, line.text.strip(), _line_box(line))
+            )
+
+    associated: dict[int, list[tuple[str, str]]] = {
+        label_index: [] for label_index in unresolved_labels
+    }
+    for value, original, box in value_candidates:
+        label_index = _nearest_layout_field_label(
+            box,
+            field_labels,
+            typical_height,
+        )
+        if label_index is None or label_index not in unresolved_labels:
+            continue
+        associated[label_index].append((value, original))
+
+    matches: list[ScalarMatch] = []
+    for label_index, (support, _, inline_value) in enumerate(policy_labels):
+        if label_index in direct_matches:
+            matches.append(direct_matches[label_index])
+            continue
+        for candidate_value, original in associated[label_index]:
+            if inline_value and candidate_value.casefold().startswith(
+                inline_value.casefold()
+            ):
+                value = candidate_value
+            else:
+                value = _policy_number_value(
+                    " ".join(
+                        part
+                        for part in (inline_value, candidate_value)
+                        if part
+                    )
+                )
+            if value is not None:
+                matches.append(
+                    (value, value, f"{support} {original}".strip())
+                )
+
+    deduplicated: list[ScalarMatch] = []
+    seen: set[str] = set()
+    for match in matches:
+        key = match[0].casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        deduplicated.append(match)
+    return True, deduplicated
+
+
+def _is_non_policy_layout_label(text: str) -> bool:
+    stripped = text.strip()
+    if (
+        _POLICY_NUMBER_LABEL.match(stripped)
+        or _POLICY_LABEL_ONLY.fullmatch(stripped)
+    ):
+        return False
+    if re.match(r"^\s*[A-Za-z][A-Za-z0-9 /._-]{0,40}\s*[:：]", stripped):
+        return True
+    return bool(
+        _NON_POLICY_ID_LABEL.match(stripped)
+        or re.match(
+            r"(?i)^\s*(?:dob|date(?:\s+of\s+\w+)*|"
+            r"(?:admission|discharge)\s+date)\b",
+            stripped,
+        )
+        or re.fullmatch(
+            r"(?i)\s*[A-Za-z][A-Za-z /.-]{0,40}\s*"
+            r"(?:id|no\.?|number|date)\s*",
+            stripped,
+        )
+    )
+
+
+def _nearest_layout_field_label(
+    value_box: tuple[float, float, float, float],
+    labels: list[
+        tuple[tuple[float, float, float, float], bool, int]
+    ],
+    typical_height: float,
+) -> int | None:
+    same_row = [
+        (box, is_policy, index)
+        for box, is_policy, index in labels
+        if _same_layout_row(value_box, box, typical_height)
+    ]
+    if same_row:
+        value_center = (value_box[0] + value_box[2]) / 2
+        preceding = [
+            item
+            for item in same_row
+            if (item[0][0] + item[0][2]) / 2 <= value_center
+        ]
+        choices = preceding or same_row
+        nearest = min(
+            choices,
+            key=lambda item: abs(
+                value_center - (item[0][0] + item[0][2]) / 2
+            ),
+        )
+        return nearest[2] if nearest[1] else None
+
+    related = [
+        (distance, is_policy, index, box)
+        for box, is_policy, index in labels
+        if (distance := _layout_distance(
+            box,
+            value_box,
+            typical_height,
+        )) is not None
+    ]
+    if not related:
+        return None
+    value_center_y = (value_box[1] + value_box[3]) / 2
+    above = [
+        item
+        for item in related
+        if (item[3][1] + item[3][3]) / 2 <= value_center_y
+    ]
+    choices = above or related
+    distance, is_policy, index, _ = min(
+        choices,
+        key=lambda item: item[0],
+    )
+    tied = [
+        item
+        for item in choices
+        if abs(item[0] - distance) < 0.25
+    ]
+    if len(tied) > 1 or not is_policy:
+        return None
+    return index
+
+
+def _same_layout_row(
+    first: tuple[float, float, float, float],
+    second: tuple[float, float, float, float],
+    typical_height: float,
+) -> bool:
+    first_center = (first[1] + first[3]) / 2
+    second_center = (second[1] + second[3]) / 2
+    return abs(first_center - second_center) <= typical_height * 0.65
+
+
+def _layout_distance(
+    first: tuple[float, float, float, float],
+    second: tuple[float, float, float, float],
+    typical_height: float,
+) -> float | None:
+    scale = max(1.0, typical_height)
+    first_center_y = (first[1] + first[3]) / 2
+    second_center_y = (second[1] + second[3]) / 2
+    vertical_delta = abs(first_center_y - second_center_y)
+    horizontal_gap = max(
+        0.0,
+        first[0] - second[2],
+        second[0] - first[2],
+    )
+    if vertical_delta <= scale * 0.65:
+        return horizontal_gap / scale + vertical_delta / (scale * 4)
+
+    vertical_gap = max(
+        0.0,
+        first[1] - second[3],
+        second[1] - first[3],
+    )
+    horizontal_overlap = max(
+        0.0,
+        min(first[2], second[2]) - max(first[0], second[0]),
+    )
+    center_delta_x = abs(
+        (first[0] + first[2]) / 2 - (second[0] + second[2]) / 2
+    )
+    if (
+        vertical_gap <= scale * 2.5
+        and (horizontal_overlap > 0 or center_delta_x <= scale * 0.75)
+    ):
+        return 2.0 + vertical_gap / scale + center_delta_x / scale
+    return None
+
+
+def _line_box(
+    line: OCRTextLine,
+) -> tuple[float, float, float, float]:
+    return line.x0, line.y0, line.x1, line.y1
+
+
+def _union_boxes(
+    first: tuple[float, float, float, float],
+    second: tuple[float, float, float, float],
+) -> tuple[float, float, float, float]:
+    return (
+        min(first[0], second[0]),
+        min(first[1], second[1]),
+        max(first[2], second[2]),
+        max(first[3], second[3]),
+    )
 
 
 _POLICY_NUMBER_LABEL = re.compile(

@@ -6,6 +6,7 @@ from app.document_processing import (
     ClaimProcessingResult,
     DocumentProcessingResult,
     ExtractionMethod,
+    OCRTextLine,
     PageProcessingResult,
 )
 from app.evidence import EvidenceExtractor, EvidenceField
@@ -228,6 +229,222 @@ def test_extracts_policy_no_across_same_split_and_ocr_segmented_lines() -> None:
     assert [
         candidate.source_filename for candidate in result.policy_numbers
     ] == ["same-line.pdf", "split-line.pdf", "ocr-segmented.jpg"]
+    assert EvidenceField.POLICY_NUMBER not in result.conflicting_fields
+
+
+@pytest.mark.parametrize(
+    ("text", "layout", "expected"),
+    [
+        (
+            "STH2402257 Member ID: MEM-81 Policy No: "
+            "Date: 2026-01-02",
+            [
+                OCRTextLine(text="STH2402257", x0=190, y0=10, x1=270, y1=20),
+                OCRTextLine(text="Member ID:", x0=300, y0=10, x1=370, y1=20),
+                OCRTextLine(text="MEM-81", x0=390, y0=10, x1=450, y1=20),
+                OCRTextLine(text="Policy No:", x0=20, y0=10, x1=85, y1=20),
+                OCRTextLine(text="Date:", x0=20, y0=35, x1=60, y1=45),
+                OCRTextLine(
+                    text="2026-01-02",
+                    x0=75,
+                    y0=35,
+                    x1=150,
+                    y1=45,
+                ),
+            ],
+            ["STH2402257"],
+        ),
+        (
+            "98765 ABC Policy Number: 2402257 STH "
+            "Member ID: MEM-42 Date of Birth 2020-01-01",
+            [
+                OCRTextLine(
+                    text="Policy Number:",
+                    x0=10,
+                    y0=10,
+                    x1=100,
+                    y1=20,
+                ),
+                OCRTextLine(
+                    text="Policy Number:",
+                    x0=230,
+                    y0=10,
+                    x1=320,
+                    y1=20,
+                ),
+                OCRTextLine(text="STH", x0=10, y0=30, x1=35, y1=40),
+                OCRTextLine(
+                    text="2402257",
+                    x0=40,
+                    y0=30,
+                    x1=95,
+                    y1=40,
+                ),
+                OCRTextLine(text="ABC", x0=230, y0=30, x1=260, y1=40),
+                OCRTextLine(
+                    text="98765",
+                    x0=265,
+                    y0=30,
+                    x1=310,
+                    y1=40,
+                ),
+                OCRTextLine(text="Member ID:", x0=10, y0=50, x1=80, y1=60),
+                OCRTextLine(text="MEM-42", x0=10, y0=70, x1=70, y1=80),
+                OCRTextLine(
+                    text="Date of Birth",
+                    x0=230,
+                    y0=50,
+                    x1=310,
+                    y1=60,
+                ),
+                OCRTextLine(
+                    text="2020-01-01",
+                    x0=230,
+                    y0=70,
+                    x1=305,
+                    y1=80,
+                ),
+            ],
+            ["STH2402257", "ABC98765"],
+        ),
+        (
+            "STH2402257 No: Policy",
+            [
+                OCRTextLine(text="Policy", x0=20, y0=10, x1=65, y1=20),
+                OCRTextLine(text="No:", x0=68, y0=10, x1=90, y1=20),
+                OCRTextLine(
+                    text="STH2402257",
+                    x0=100,
+                    y0=10,
+                    x1=180,
+                    y1=20,
+                ),
+            ],
+            ["STH2402257"],
+        ),
+    ],
+)
+def test_policy_number_layout_association_preserves_provenance(
+    text: str,
+    layout: list[OCRTextLine],
+    expected: list[str],
+) -> None:
+    claim = ClaimProcessingResult(
+        claim_id="CLM001",
+        documents=[
+            DocumentProcessingResult(
+                filename="layout-policy.jpg",
+                pages=[
+                    PageProcessingResult(
+                        page_number=2,
+                        text=text,
+                        extraction_method=ExtractionMethod.OCR,
+                        confidence=0.94,
+                        layout=layout,
+                    )
+                ],
+            )
+        ],
+    )
+
+    result = EvidenceExtractor().extract(claim)
+
+    assert result.policy_numbers is not None
+    assert [
+        candidate.extracted_value for candidate in result.policy_numbers
+    ] == expected
+    assert all(
+        candidate.source_filename == "layout-policy.jpg"
+        and candidate.page_number == 2
+        and candidate.extraction_method is ExtractionMethod.OCR
+        and candidate.confidence == 0.94
+        for candidate in result.policy_numbers
+    )
+    assert all(
+        "Policy" in candidate.supporting_text
+        for candidate in result.policy_numbers
+    )
+    assert (
+        EvidenceField.POLICY_NUMBER in result.conflicting_fields
+    ) is (len(expected) > 1)
+
+
+def test_layout_policy_numbers_aggregate_across_document_sources() -> None:
+    claim = ClaimProcessingResult(
+        claim_id="CLM001",
+        documents=[
+            DocumentProcessingResult(
+                filename="first-policy.jpg",
+                pages=[
+                    PageProcessingResult(
+                        page_number=1,
+                        text="STH2402257 Policy No:",
+                        extraction_method=ExtractionMethod.OCR,
+                        confidence=0.91,
+                        layout=[
+                            OCRTextLine(
+                                text="Policy No:",
+                                x0=10,
+                                y0=10,
+                                x1=75,
+                                y1=20,
+                            ),
+                            OCRTextLine(
+                                text="STH2402257",
+                                x0=100,
+                                y0=10,
+                                x1=180,
+                                y1=20,
+                            ),
+                        ],
+                    )
+                ],
+            ),
+            DocumentProcessingResult(
+                filename="second-policy.jpg",
+                pages=[
+                    PageProcessingResult(
+                        page_number=3,
+                        text="Policy Number\nSTH2402257",
+                        extraction_method=ExtractionMethod.OCR,
+                        confidence=0.88,
+                        layout=[
+                            OCRTextLine(
+                                text="Policy Number",
+                                x0=30,
+                                y0=10,
+                                x1=110,
+                                y1=20,
+                            ),
+                            OCRTextLine(
+                                text="STH2402257",
+                                x0=30,
+                                y0=30,
+                                x1=110,
+                                y1=40,
+                            ),
+                        ],
+                    )
+                ],
+            ),
+        ],
+    )
+
+    result = EvidenceExtractor().extract(claim)
+
+    assert result.policy_numbers is not None
+    assert [
+        candidate.extracted_value for candidate in result.policy_numbers
+    ] == ["STH2402257", "STH2402257"]
+    assert [
+        candidate.source_filename for candidate in result.policy_numbers
+    ] == ["first-policy.jpg", "second-policy.jpg"]
+    assert [
+        candidate.page_number for candidate in result.policy_numbers
+    ] == [1, 3]
+    assert [
+        candidate.confidence for candidate in result.policy_numbers
+    ] == [0.91, 0.88]
     assert EvidenceField.POLICY_NUMBER not in result.conflicting_fields
 
 

@@ -5,6 +5,7 @@ import re
 from app.document_processing.models import (
     ClaimProcessingResult,
     ExtractionMethod,
+    OCRTextLine,
     PageDocumentType,
 )
 from app.document_processing.processor import DocumentProcessor
@@ -85,6 +86,7 @@ class EvidenceExtractor:
                     page.page_number,
                     page.extraction_method,
                     page.confidence,
+                    page.layout,
                     candidates,
                 )
                 if not is_bill:
@@ -265,6 +267,7 @@ class EvidenceExtractor:
         page_number: int,
         method: ExtractionMethod,
         confidence: float | None,
+        layout: list[OCRTextLine],
         candidates: dict[EvidenceField, list[EvidenceCandidate]],
     ) -> None:
         extractors = (
@@ -280,7 +283,12 @@ class EvidenceExtractor:
             (EvidenceField.POLICY_PRODUCT, extract_policy_products),
         )
         for field, extractor in extractors:
-            for normalized, original, snippet in extractor(text):
+            matches = (
+                extract_policy_numbers(text, layout)
+                if field is EvidenceField.POLICY_NUMBER
+                else extractor(text)
+            )
+            for normalized, original, snippet in matches:
                 candidates[field].append(
                     EvidenceCandidate(
                         field_name=field,
